@@ -941,7 +941,7 @@ def apply_final_size(args, total_width):
     SIZE_FONT = round(args.size_pt * px_per_pt, 3)
     LEGEND_FONT = round(args.legend_pt * px_per_pt, 3)
     LEGEND_LINE_H = round(1.5 * LEGEND_FONT, 3)
-    LEGEND_LABEL_W = round(6.0 * LEGEND_FONT, 3)
+    LEGEND_LABEL_W = round(6.4 * LEGEND_FONT, 3)   # room for "Subtelomere" (was 6.0)
     LEGEND_BAR_H = round(0.8 * px_per_pt, 3)       # 0.8 pt bar, 0.4 pt end ticks
     LEGEND_TICK_SW = round(0.4 * px_per_pt, 3)
     LEGEND_TICK_H = round(0.6 * LEGEND_FONT, 3)
