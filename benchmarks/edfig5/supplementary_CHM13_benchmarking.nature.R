@@ -208,7 +208,7 @@ build_panel_B <- function(data, stage_filter = "smoothed") {
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7, show.legend = TRUE) +
     scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
-    scale_fill_manual(values = censat_compat_colours, name = "Compatibility", drop = FALSE) +
+    scale_fill_manual(values = censat_compat_colours, name = "Concordance", drop = FALSE) +
     labs(x = "Fraction of annotated bases", y = NULL, title = "CenSat") +
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top") +

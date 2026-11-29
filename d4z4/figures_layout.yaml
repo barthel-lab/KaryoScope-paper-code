@@ -162,8 +162,8 @@ fig4:
     header_at: [9.55, 151.93]
     items_at: [16.95, 160.47]
     items: &id015
-    - [A-like (C+), 'd4z4:COLOR_CANONICAL_BSAT']
-    - [B-like (C-), 'd4z4:COLOR_CANONICAL_CT']
+    - [A-type (C+), 'd4z4:COLOR_CANONICAL_BSAT']
+    - [B-type (C-), 'd4z4:COLOR_CANONICAL_CT']
     - [Degraded array, 'd4z4:COLOR_DEGRADED_ARRAY']
   - header: Other Elements
     header_at: [86.45, 151.93]
