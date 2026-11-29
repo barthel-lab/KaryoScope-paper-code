@@ -172,7 +172,7 @@ def label_groups(sp):
             "h1/h2": sorted(x for x in t if x in ("h1", "h2")),
             "Mb values": sorted(x for x in t if re.fullmatch(r"[\d.]+ (Mb|kb)", x)),
             # exact legend words: the colour key's header "Centromere zoom" must not count
-            "scale legend": sorted(x for x in t if re.search(r"^(Genome|Centromere|Telomere)$|zoom\)$", x))}
+            "scale legend": sorted(x for x in t if re.search(r"^(Genome|Centromere|Subtelomere)$|zoom\)$", x))}
 
 
 def overlaps(sp):

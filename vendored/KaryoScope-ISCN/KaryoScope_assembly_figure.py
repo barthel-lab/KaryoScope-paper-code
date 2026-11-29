@@ -85,7 +85,7 @@ def draw_scale_legend(d, x, y, pixels_per_bp_genome, cen_ppb_fixed,
     Layout (top-left):
         Genome:     [====] 50 Mb
         Centromere: [====] 10 Mb  (4.9x zoom)
-        Telomere:   [====] 25 kb  (2157x zoom)
+        Subtelomere: [====] 25 kb  (2157x zoom)
     """
     label_font = LEGEND_FONT
     bar_h = LEGEND_BAR_H
@@ -96,7 +96,7 @@ def draw_scale_legend(d, x, y, pixels_per_bp_genome, cen_ppb_fixed,
     rows = [
         ("Genome:", 50_000_000, pixels_per_bp_genome, "Mb", False),
         ("Centromere:", 10_000_000, cen_ppb_fixed, "Mb", True),
-        ("Telomere:", 25_000, telo_ppb_fixed, "kb", True),
+        ("Subtelomere:", 25_000, telo_ppb_fixed, "kb", True),
     ]
 
     label_width = LEGEND_LABEL_W  # space reserved for the row labels

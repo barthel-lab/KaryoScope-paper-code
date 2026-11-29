@@ -876,7 +876,7 @@ def draw_legend(d, x, y, colors, featuresets, displayed_features,
     density_items = [
         ('#00FF00', 0.9, 'SST1 coverage'),
         ('#FBBF24', 0.25, '99% plateau width'),
-        (None, None, 'SST1 center'),
+        (None, None, 'SST1 centre'),
     ]
 
     def draw_swatch_row(label, colour, opacity, cx, cy):
@@ -884,7 +884,7 @@ def draw_legend(d, x, y, colors, featuresets, displayed_features,
             d.append(draw.Rectangle(cx + 3, cy, swatch_size, swatch_size,
                                     fill=colour, fill_opacity=opacity if opacity else 1.0,
                                     stroke=text_color, stroke_width=0.5))
-        elif label == 'SST1 center':
+        elif label == 'SST1 centre':
             my = cy + swatch_size / 2
             d.append(draw.Line(cx + 3, my, cx + 3 + swatch_size, my,
                                stroke='#C4A9E8', stroke_width=2, stroke_dasharray='4,2'))
