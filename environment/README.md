@@ -41,6 +41,21 @@ fontTools 4.66.1, drawsvg 2.4.2, numpy 2.4.6, pandas 3.0.6, scipy 1.17.1, Pillow
 The conda `mupdf` package in the file is a leftover of the conda PyMuPDF that pip replaced; no script
 imports it.
 
+`finals.yml` pins PyMuPDF 1.27.2, the version of the Mac exports (below), and not the 1.26.5 of the
+environment of rounds 7 to 11. Only `compose_fig1.py` and `check_fig1.py` of the cluster-drawn figures
+import PyMuPDF. With 1.27.2 in place of 1.26.5 (the same environment otherwise, checked 2026-11-30):
+
+- Fig. 4, ED Fig. 8, Supp. Fig. 2, and the SVGs of ED Figs. 4 and 7 are byte-identical (the PDFs written
+  by cairo differ only in their creation date).
+- Fig. 1: the PNG and SVGs are byte-identical, and `check_fig1.py` passes. The PDF has the same 600 ppi
+  raster and the same words at the same positions; it differs in three objects that draw nothing: a
+  `/Producer (MuPDF 1.27.2)` entry, and a subset tag on the name of the bold Arial
+  (`YNAFJQ+Arial#20Bold`).
+- The Illustrator exports (Fig. 5, ED Figs. 1, 2, 3 and 9, Supp. Fig. 1) set every word at the position
+  of the submitted Mac export (0.000 pt difference; under 1.26.5, up to 5.56 pt).
+
+The table below was measured with 1.26.5.
+
 Rebuilt from the file (`mamba env create -p <prefix> -f finals.yml`, 5 min), the environment has the
 same 201 packages as the original, with the same versions and builds, and it reproduces:
 
@@ -68,8 +83,10 @@ The ED Fig. 2 and 3 and Supp. Fig. 1 exports were last made on the cluster in ro
 also in this environment. The Illustrator exports that were submitted (Fig. 5, ED Figs. 1, 2, 3 and 9,
 and Supp. Fig. 1) were made on the Mac with `illustrator/nature_ai_export.py`, PyMuPDF 1.27.2 and the
 macOS Arial (`/System/Library/Fonts/Supplemental`). The text the script sets moves with the PyMuPDF
-version (up to 1.3 pt between 1.26.5 and 1.28.2), so these exports reproduce exactly only with that
-version and those font files.
+version (up to 5.56 pt between 1.26.5 and 1.27.2). With 1.27.2, as pinned in `finals.yml`, a Linux export
+sets every word at the position of the Mac export; the Arial of `mscorefonts` (version 2.82) has the
+advance widths of the macOS Arial (version 5.01), and only the glyph outlines differ. Fig. 5 and
+ED Fig. 9 are then raster-identical to the Mac exports, and the others differ only in those outlines.
 
 Fig. 2, ED Figs. 5 and 6, and the Fig. 5 data panels were not redrawn in rounds 7 to 11.
 

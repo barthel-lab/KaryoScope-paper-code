@@ -3,6 +3,8 @@
 # (a working environment on the TGen cluster, `nature_final_figures/env`). It was made from d4z4.yml, then
 # `mamba install -c conda-forge pymupdf mscorefonts poppler`, then `pip install pymupdf==1.26.5`, which replaced
 # the conda PyMuPDF; `mupdf` below is the leftover dependency of that conda PyMuPDF and is not imported.
+# PyMuPDF is pinned at 1.27.2 here, not the 1.26.5 of that environment (2026-11-30): 1.27.2 is the version
+# of the Mac exports, and it sets their text at the same positions on Linux. See README.md.
 # mscorefonts provides Arial (fonts/arial*.ttf in the env prefix); see README.md, "Arial".
 # Build: mamba env create -p <prefix> -f finals.yml
 name: ks-paper-finals
@@ -210,5 +212,5 @@ dependencies:
   - zstd=1.5.7
   - pip:
       - "karyoplot @ git+https://github.com/barthel-lab/KaryoScope-plotlib.git@f59c5fd"
-      - pymupdf==1.26.5
+      - pymupdf==1.27.2
       - pyyaml==6.0.3
