@@ -337,7 +337,13 @@ def main():
             if s in letters or s["size"] * scale <= a.max_pt:
                 continue
             shrink.append(s)
-            page.add_redact_annot(fitz.Rect(s["bbox"]))
+            # Only the text's ink, as for the letters: the full glyph box reaches into the line
+            # below and would cut a neighbouring label in two. Below the baseline only for
+            # characters that descend.
+            x0, _, x1, _ = s["bbox"]
+            y = s["origin"][1]
+            below = 0.22 if re.search(r"[gjpqy,;()\[\]{}_|/]", s["text"]) else 0.02
+            page.add_redact_annot(fitz.Rect(x0, y - 0.75 * s["size"], x1, y + below * s["size"]))
     dropped = []
     if a.drop_small:
         for s in spans(page):
