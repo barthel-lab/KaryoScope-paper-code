@@ -87,6 +87,20 @@ and ties are broken alphabetically), so it does not reproduce these windows.
 `revision/a2-k-sensitivity/step4/scripts/v1-region-rebuild/bin_features_feb2026.py`
 is the same code under a different header.
 
+## KaryoScope-archive Fig. 1c scripts (`KaryoScope-archive/7c976e04/`, at `7c976e04`)
+
+| file | used by |
+|---|---|
+| `KaryoScope-archive/7c976e04/bin_features.py` | binning of the per-haplotype HG002 annotations (1 Mb, leaf features only, `--hierarchy`) and of the scaffolded files (100 bp, 100 kb, 1 Mb) that Fig. 1c reads |
+| `KaryoScope-archive/7c976e04/scaffold_stats.py` | chromosome assignment and orientation of the HG002 contigs |
+| `KaryoScope-archive/7c976e04/scaffold_features_cli.py` | writes the scaffolded HG002 BEDs from that table |
+
+From `workflow/scripts/` of the pipeline checkout at `7c976e04` (public in
+`barthel-lab/KaryoScope-museum`), the commands in `hg002/README.md`. Each file is unchanged
+below its header. This `bin_features.py` is not the `4434885` one above: it calls a bin novel only
+when novel covers more than half of it, and has `--hierarchy`/`--feature-set`.
+`KaryoScope-archive/7c976e04/PROVENANCE.md` lists the sha256 values and the differences.
+
 
 ## KaryoScope-archive centromere interval scripts (`barthel-lab/KaryoScope-archive`)
 

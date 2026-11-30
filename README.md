@@ -90,7 +90,8 @@ change the base index or the index files of the other six sets, and no analysis 
 uses `strand`.
 
 The D4Z4 and centromere windows were binned with
-`vendored/KaryoScope-archive/bin_features.py`, and the Robertsonian windows with
+`vendored/KaryoScope-archive/bin_features.py`, the HG002 files of Fig. 1c with
+`vendored/KaryoScope-archive/7c976e04/`, and the Robertsonian windows with
 `karyoscope bin` (v1.1.0). Exact commits and run dates are in
 [PROVENANCE.md](PROVENANCE.md), with two exceptions noted there: the *k*-length
 databases were built before v2.3.0, and the annotations were first made with an
