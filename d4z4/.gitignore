@@ -1,0 +1,5 @@
+# Inputs staged by the user (see README, Inputs) and run outputs
+data/pangenome.*
+KaryoScope/
+results/
+aggregate_qc_v4.manual_curation.tsv

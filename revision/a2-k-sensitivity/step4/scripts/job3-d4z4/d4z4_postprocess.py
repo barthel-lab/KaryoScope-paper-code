@@ -27,6 +27,8 @@ ap.add_argument("--region-db", default=None, help="db id in the region BED filen
 ap.add_argument("--windows", required=True, help="common/d4z4_windows.tsv")
 ap.add_argument("--bin-script", required=True)
 ap.add_argument("--outdir", required=True)
+ap.add_argument("--pad", type=int, default=0,
+                help="bases the annotated windows start before the 500 kb window (so the first 100 bp bin sees the same bases as in the whole-contig annotation)")
 a = ap.parse_args()
 
 RENAME = {
@@ -60,7 +62,7 @@ for chrom in ("chr4", "chr10"):
         with open(src) as fh:
             for line in fh:
                 c, s, e, lab = line.rstrip("\n").split("\t")[:4]
-                off = info[c]["off"]
+                off = info[c]["off"] - a.pad
                 tmp.write(f"{c}\t{int(s)+off}\t{int(e)+off}\t{lab}\n")
         tmp.close()
         binned = tmp.name + ".b100"
