@@ -13,6 +13,16 @@ accession of the same species (Ey15-2: gene 3.544%, repeat 1.834%, region
 0.558%, and chromosome 0.000%). The chromosome set tiles the genome by
 construction, and the gene and repeat sets do not.
 
+## Inputs
+
+- Col-CEN v1.2 (`Col-CEN_v1.2.fasta.gz`, which `scripts/run_a3.sh` reads from
+  `$KS_WORK/ks_build_sources/arabidopsis_colcen/`):
+  `https://raw.githubusercontent.com/schatzlab/Col-CEN/main/v1.2/Col-CEN_v1.2.fasta.gz`
+  (38,265,592 bytes, sha256 `b059bf9b589a7a6cd13c67179b80293b91809c3c61cb8b9393a518619d8b5fa8`,
+  the checksum in KaryoScope's `docs/recipes/arabidopsis-colcen.md`). The same file is the
+  genome of `HKS_arabidopsis_ColCEN`. `run_a3.sh` keeps Chr1–Chr5 and drops ChrM and ChrC.
+- Ey15-2: GenBank `GCA_946499665.1`, fetched by `run_a3.sh` with NCBI `datasets`.
+
 ## Extended Data Fig. 4
 
 `figure/make_build_panels_ab.py` writes panels a and b to
