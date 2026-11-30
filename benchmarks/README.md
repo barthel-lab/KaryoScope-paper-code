@@ -29,11 +29,18 @@ then a cold run and a warm run. We report the warm runs, with n = 3 per cell.
   timings. Its output equals `figS6_phase_timings.{warm,cold}.tsv`.
   `figS6_phase_timings.tsv` (the file the paper repository plots) is the warm
   table.
-- `plot_figS6.py --tsv figS6_phase_timings.tsv --out <file>.svg --summary <file>.tsv`
-  draws the figure (`environment/figures.yml`). The summary it writes equals
+- `plot_figS6.py --tsv figS6_phase_timings.tsv --out <file>.svg --summary-tsv <file>.tsv`
+  draws the figure (`environment/figures.yml`) as `<file>.svg`, `.pdf` and `.png`.
+  It needs Arial visible to matplotlib, which finds fonts through `fc-list`;
+  without it the text falls back to DejaVu Sans with only a log message. The summary it writes equals
   `figS6_summary.tsv`, and the SVG has the same 116 shapes and 60 texts as
   `figures/fig3/repeat_speedup_icelake.svg` at KaryoScope-paper `605aa7f`, the
   submitted Extended Data Fig. 6.
+  With Arial, the SVG equals that file apart from matplotlib's random element ids,
+  and the PDF rasterises to the same pixels as
+  `figures/fig3/repeat_speedup_icelake.pdf`. The submitted TIFF is that PDF
+  rasterised at 300 ppi (2162 x 1654 px, RGB); the script that did it
+  (`pdf_to_tiff.py`, from the round-1 Nature export) is not in this repository.
 - `STATUS.md` and `HANDOFF-*.md` are the job notes written at the time.
 
 ## Fig. 2 and Extended Data Fig. 5
@@ -54,17 +61,43 @@ KaryoScope-paper `scripts/`:
 | `fig2/contrast_HG002.py` | `70b2b695…52e1560a` | classifies truth vs prediction per region using the feature hierarchy (`*.contrast.tsv`) |
 | `fig2/trim_bed_ends.py` | `0c61a7f8…7192509d` | trims the last k − 1 bases of each sequence from a tiled truth BED |
 
-Inputs are the `*.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv` and
-`*.censat.vs.presmoothed.vs.smoothed.contrast.tsv` tables and
-`KS_human_CHM13_v2.hierarchy.txt` (in
-`vendored/KaryoScope-archive-resources/`). Run with `environment/benchmarks-r.yml`:
+Inputs are the six `*.contrast.tsv` tables in `fig2/data/` (HG002 hap1 and hap2,
+RepeatMasker and CenSat) and `edfig5/data/` (CHM13), each directory with a
+`SHA256SUMS`, and the hierarchy
+`vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13_v2/KS_human_CHM13_v2.hierarchy.txt`.
+The tables are copies of the pipeline outputs in
+`$KS_PROJECTS/KaryoScope/results/{HG002,CHM13}/assembly/hap*/KaryoScope/KS_human_CHM13_v2/`
+(rule `contrast_HG002` and its CenSat and CHM13 counterparts in `fig2/benchmark.smk`).
+The rules upstream of them call scripts from the KaryoScope-archive working tree at
+`7c976e04` that are not in this repository (`fill_gaps.py` and `fill_gaps_censat.py`
+with uncommitted changes, `find_n_regions.py` untracked).
+`revision/concordance/ks_concord.sh` reproduces the per-base numbers from the
+annotation BEDs.
+
+The scripts set `base_family = "Arial"`. Arial must be installed and visible to
+fontconfig; otherwise R substitutes another font (DejaVu Sans in a bare conda
+environment) without an error. Run from `benchmarks/`, in
+`environment/benchmarks-r.yml`, with `R_LIBS_USER` unset (the scripts prepend
+`R_LIBS_USER` to the library path):
 
 ```bash
-Rscript edfig5/supplementary_CHM13_benchmarking.nature.R --rm <CHM13 repeatmasker contrast.tsv> \
-    --cs <CHM13 censat contrast.tsv> --hierarchy <KS_human_CHM13_v2.hierarchy.txt> --outdir out/
-Rscript fig2/figure2_benchmarking.nature.R --rm_hap1 ... --rm_hap2 ... --cs_hap1 ... --cs_hap2 ... \
-    --hierarchy <KS_human_CHM13_v2.hierarchy.txt> --outdir out/
+H=../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13_v2/KS_human_CHM13_v2.hierarchy.txt
+env -u R_LIBS_USER Rscript edfig5/supplementary_CHM13_benchmarking.nature.R \
+    --rm edfig5/data/CHM13.hap1.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
+    --cs edfig5/data/CHM13.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
+    --hierarchy $H --outdir out/edfig5
+D=fig2/data/HG002
+env -u R_LIBS_USER Rscript fig2/figure2_benchmarking.nature.R \
+    --rm_hap1 $D.hap1.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
+    --rm_hap2 $D.hap2.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
+    --cs_hap1 $D.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
+    --cs_hap2 $D.hap2.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
+    --hierarchy $H --outdir out/fig2
 ```
+
+Check: `pdftotext -raw` of the two PDFs gives the same words as the submitted
+`Fig2.pdf` (583) and `ED_Fig5.pdf` (495). On Linux the positions differ by the
+`cairo_pdf` glyph spacing described below.
 
 Checked 2026-10-20: the `_old.R` render reproduces every number printed in the
 first-submission PDF. The `.nature.R` render plots the same data as the
