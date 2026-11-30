@@ -1,3 +1,13 @@
+# Rules as run from the KaryoScope-archive Snakemake pipeline (working tree at 7c976e04,
+# 2026-04-21). workflow.basedir was the pipeline root, which holds resources/.
+# The scripts the rules call are the vendored copies in this repository
+# (vendored/KaryoScope-archive/workflow/scripts/, see PROVENANCE.md there) and the R
+# scripts in benchmarks/fig2/ and benchmarks/edfig5/; only these paths differ from the
+# rules file as run.
+from pathlib import Path
+SCRIPTS = (Path(str(workflow.current_basedir)) / "../../vendored/KaryoScope-archive/workflow/scripts").resolve()
+BENCH = (Path(str(workflow.current_basedir)) / "..").resolve()
+
 #repeatmasker
 rule get_repeatmasker_HG002_hap1:
   output:
@@ -34,7 +44,7 @@ rule process_repeatmasker_HG002:
   output:
     Path(workflow.basedir)/"resources/KS_human_HG002/HG002.{hap}.RepeatMasker.processed.bed"
   shell:
-    "python {workflow.basedir}/workflow/scripts/process_repeatmasker.py --input {input} --output {output}"
+    "python {SCRIPTS}/process_repeatmasker.py --input {input} --output {output}"
 
 rule sort_repeatmasker_HG002:
   input:
@@ -51,7 +61,7 @@ rule merge_repeatmasker_HG002:
   output:
     Path(workflow.basedir)/"resources/KS_human_HG002/HG002.{hap}.RepeatMasker.processed.sorted.merged.bed"
   shell:
-    "python {workflow.basedir}/workflow/scripts/priority_merge.py --input {input} --order rRNA,scRNA,snRNA,srpRNA,tRNA,Satellite,RC,Retroposon,DNA,LTR,SINE,LINE,Simple_repeat,Low_complexity,Unknown --output {output}"
+    "python {SCRIPTS}/priority_merge.py --input {input} --order rRNA,scRNA,snRNA,srpRNA,tRNA,Satellite,RC,Retroposon,DNA,LTR,SINE,LINE,Simple_repeat,Low_complexity,Unknown --output {output}"
 
 rule find_n_regions_HG002:
   input:
@@ -59,7 +69,7 @@ rule find_n_regions_HG002:
   output:
     Path(workflow.basedir)/"resources/KS_human_HG002/HG002.{hap}.n_regions.bed"
   shell:
-    "python {workflow.basedir}/workflow/scripts/find_n_regions.py {input} > {output}"
+    "python {SCRIPTS}/find_n_regions.py {input} > {output}"
 
 rule fill_gaps_HG002:
   input:
@@ -71,7 +81,7 @@ rule fill_gaps_HG002:
   params:
     kmer_size=config.get("kmer_size", 31)
   shell:
-    "python {workflow.basedir}/workflow/scripts/fill_gaps.py --fai {input.fai} --input {input.bed} --output {output} --kmer-size {params.kmer_size} --gaps {input.gaps}"
+    "python {SCRIPTS}/fill_gaps.py --fai {input.fai} --input {input.bed} --output {output} --kmer-size {params.kmer_size} --gaps {input.gaps}"
 
 rule compare_HG002:
   input:
@@ -92,7 +102,7 @@ rule contrast_HG002:
   params:
     merge="Simple_repeat,Satellite,Low_complexity,Noninterspersed:tandem_repeat"
   shell:
-    "python {workflow.basedir}/workflow/scripts/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set repeat --merge '{params.merge}' --output {output}"
+    "python {SCRIPTS}/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set repeat --merge '{params.merge}' --output {output}"
 
 #CenSat
 
@@ -157,7 +167,7 @@ rule process_censat_HG002:
     mem_mb=5000,
     runtime=5
   shell:
-    "python {workflow.basedir}/workflow/scripts/process_censat.py --input {input} --output {output}"
+    "python {SCRIPTS}/process_censat.py --input {input} --output {output}"
 
 rule fill_gaps_censat_HG002:
   input:
@@ -170,7 +180,7 @@ rule fill_gaps_censat_HG002:
   params:
     kmer_size=config.get("kmer_size", 31)
   shell:
-    "python {workflow.basedir}/workflow/scripts/fill_gaps_censat.py --fai {input.fai} --input {input.bed} --output {output.filled} --centromeres {output.centromeres} --kmer-size {params.kmer_size} --gaps {input.gaps}"
+    "python {SCRIPTS}/fill_gaps_censat.py --fai {input.fai} --input {input.bed} --output {output.filled} --centromeres {output.centromeres} --kmer-size {params.kmer_size} --gaps {input.gaps}"
 
 rule censat_centromeres:
   input:
@@ -216,7 +226,7 @@ rule contrast_censat_HG002:
   output:
     "results/HG002/assembly/{hap}/KaryoScope/KS_human_CHM13_v2/HG002.{hap}.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv"
   shell:
-    "python {workflow.basedir}/workflow/scripts/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set region --output {output}"
+    "python {SCRIPTS}/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set region --output {output}"
 
 rule compare_censat_HG002_centromeres:
   input:
@@ -235,7 +245,7 @@ rule contrast_censat_HG002_centromeres:
   output:
     "results/HG002/assembly/{hap}/KaryoScope/KS_human_CHM13_v2/HG002.{hap}.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.centromeres.tsv"
   shell:
-    "python {workflow.basedir}/workflow/scripts/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set region --output {output}"
+    "python {SCRIPTS}/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set region --output {output}"
 
 #Figures
 
@@ -258,7 +268,7 @@ rule figure2_benchmarking:
     outdir="results/HG002/KaryoScope/KS_human_CHM13_v2/figures"
   shell:
     """
-    Rscript {workflow.basedir}/workflow/scripts/figure2_benchmarking.R \
+    Rscript {BENCH}/fig2/figure2_benchmarking.R \
       --rm_hap1 {input.rm_hap1} \
       --rm_hap2 {input.rm_hap2} \
       --cs_hap1 {input.cs_hap1} \
@@ -280,7 +290,7 @@ rule trim_repeat_CHM13:
   params:
     kmer_size=config.get("kmer_size", 31)
   shell:
-    "python {workflow.basedir}/workflow/scripts/trim_bed_ends.py --input {input.bed} --fai {input.fai} --kmer-size {params.kmer_size} --output {output}"
+    "python {SCRIPTS}/trim_bed_ends.py --input {input.bed} --fai {input.fai} --kmer-size {params.kmer_size} --output {output}"
 
 rule trim_region_CHM13:
   input:
@@ -291,7 +301,7 @@ rule trim_region_CHM13:
   params:
     kmer_size=config.get("kmer_size", 31)
   shell:
-    "python {workflow.basedir}/workflow/scripts/trim_bed_ends.py --input {input.bed} --fai {input.fai} --kmer-size {params.kmer_size} --output {output}"
+    "python {SCRIPTS}/trim_bed_ends.py --input {input.bed} --fai {input.fai} --kmer-size {params.kmer_size} --output {output}"
 
 rule compare_CHM13:
   input:
@@ -312,7 +322,7 @@ rule contrast_CHM13:
   params:
     merge="Simple_repeat,Satellite,Low_complexity,Noninterspersed:tandem_repeat"
   shell:
-    "python {workflow.basedir}/workflow/scripts/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set repeat --merge '{params.merge}' --output {output}"
+    "python {SCRIPTS}/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set repeat --merge '{params.merge}' --output {output}"
 
 rule compare_censat_CHM13:
   input:
@@ -331,7 +341,7 @@ rule contrast_censat_CHM13:
   output:
     "results/CHM13/assembly/hap1/KaryoScope/KS_human_CHM13_v2/CHM13.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv"
   shell:
-    "python {workflow.basedir}/workflow/scripts/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set region --output {output}"
+    "python {SCRIPTS}/contrast_HG002.py --input {input.bed} --hierarchy {input.hierarchy} --feature-set region --output {output}"
 
 rule supplementary_CHM13_benchmarking:
   input:
@@ -345,7 +355,7 @@ rule supplementary_CHM13_benchmarking:
     outdir="results/CHM13/KaryoScope/KS_human_CHM13_v2/figures"
   shell:
     """
-    Rscript {workflow.basedir}/workflow/scripts/supplementary_CHM13_benchmarking.R \
+    Rscript {BENCH}/edfig5/supplementary_CHM13_benchmarking.R \
       --rm {input.rm} \
       --cs {input.cs} \
       --hierarchy {input.hierarchy} \
@@ -388,7 +398,7 @@ def get_assembly_benchmark_files(wildcards):
 rule aggregate_assembly_benchmarks:
     input:
         benchmarks=get_assembly_benchmark_files,
-        script=workflow.source_path("../scripts/aggregate_assembly_benchmarks.py"),
+        script=str(SCRIPTS / "aggregate_assembly_benchmarks.py"),
     output:
         combined="results/benchmarks/{database}/assembly_benchmarks.combined.tsv",
         summary="results/benchmarks/{database}/assembly_benchmarks.summary.tsv",

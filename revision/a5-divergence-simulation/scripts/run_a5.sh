@@ -30,6 +30,8 @@ set -uo pipefail
 
 W=${KS_WORK}/a5_divergence
 ARCH=${KS_SOFTWARE}/github/barthel/KaryoScope-archive
+# pipeline scripts: the copies vendored in this repository
+ARCH_SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../vendored/KaryoScope-archive/workflow/scripts" && pwd)
 KSBIN=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin
 KS=$KSBIN/karyoscope
 export KARYOSCOPE_HKS=${KS_SOFTWARE}/github/barthel/HKS/target/release/hks
@@ -94,7 +96,7 @@ awk 'NR>1{s+=$3;i+=$4;d+=$5;ib+=$6;db+=$7}END{printf "  totals: subs=%d ins=%d d
 # ---- 2. mutated-genome .fai and N-regions (MUST be re-derived, not projected)
 echo "[$(date +%T)] faidx + N regions on the MUTATED genome"
 samtools faidx "$D/mut.fa"
-python3 "$ARCH/workflow/scripts/find_n_regions.py" "$D/mut.fa" > "$D/mut.n_regions.bed" 2>>"$RES/prep.log"
+python3 "$ARCH_SCRIPTS/find_n_regions.py" "$D/mut.fa" > "$D/mut.n_regions.bed" 2>>"$RES/prep.log"
 echo "  n_gap_intervals: $(wc -l < "$D/mut.n_regions.bed")" | tee -a "$PROV"
 
 # ---- 3. annotate (keeps *.presmoothed.bed)
