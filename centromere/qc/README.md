@@ -134,7 +134,7 @@ order of the figure (`Err`, then `COLLAPSE`, then `COLLAPSE_VAR`) with the join 
 `QCfilter_apply.R`:
 
 ```bash
-python3 edfig9_counts.py tables/aggregate_qc_v4.curated.tsv "$PER_CHR_BED_DIR" > edfig9_counts.tsv
+python3 edfig9_counts.py tables/aggregate_qc_v4.curated.tsv ../inputs > edfig9_counts.tsv
 ```
 
 The totals are 6,138, 5,007, 4,865, and 4,650 (sha256 of the output

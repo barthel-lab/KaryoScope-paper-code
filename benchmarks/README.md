@@ -74,7 +74,10 @@ The Python scripts those rules call (`process_repeatmasker.py`, `priority_merge.
 `vendored/KaryoScope-archive/workflow/scripts/`, copied byte for byte from the
 KaryoScope-archive working tree at `7c976e04`, where five of them were uncommitted;
 `PROVENANCE.md` there gives the source and sha256 of each. `fig2/benchmark.smk` calls
-these copies. The truth inputs are in `$KS_SOFTWARE/github/barthel/KaryoScope-archive/resources/`
+these copies. The rules file resolves `resources/` and `results/` from the directory of the Snakefile that
+includes it: write a one-line `Snakefile` (`include: "<repository>/benchmarks/fig2/benchmark.smk"`) in a
+directory that holds both, and run `snakemake --cores 8 <the six *.contrast.tsv targets>` there (38 jobs,
+about 10 min). The truth inputs are in `$KS_SOFTWARE/github/barthel/KaryoScope-archive/resources/`
 (`KS_human_HG002/`: the RepeatMasker and CenSat `.bb` downloads and the assembly `.fai`;
 `KS_human_CHM13/`: `CHM13_rep.bed`, `CHM13_reg.bed`, `CHM13.fasta.gz.fai`), the HG002
 assemblies for `find_n_regions.py` are `$KS_REFERENCES/HG002/hg002v1.1_{PATERNAL,MATERNAL}.fasta.gz`,

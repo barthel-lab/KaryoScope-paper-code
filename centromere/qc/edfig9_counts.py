@@ -12,6 +12,7 @@ error if no contig of the BEDs is found in the QC table, so a naming mismatch ca
 produce a table of zeros.
 """
 import csv
+import gzip
 import os
 import sys
 from collections import defaultdict
@@ -33,7 +34,8 @@ def main(qc_path, bed_dir):
     contigs = {}
     for c in CHRS:
         path = os.path.join(bed_dir, f"pangenome.{c}.centromere.KS_human_CHM13.presmoothed.region.bed")
-        with open(path) as f:
+        # the committed inputs are gzipped
+        with (open(path) if os.path.exists(path) else gzip.open(path + ".gz", "rt")) as f:
             contigs[c] = {line.split("\t", 1)[0] for line in f if line.strip()}
     rows = defaultdict(list)
     with open(qc_path, newline="") as f:

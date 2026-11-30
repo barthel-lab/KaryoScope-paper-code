@@ -31,5 +31,8 @@ Code shared by the figure scripts of several analyses.
 | ED Fig. 4 | `revision/a3-cross-genome/figure/make_build_figure.py` | `--display-names` |
 | ED Fig. 7 | `robs/scripts/figure5_assemble.py` | `--display-names` |
 
+`png_to_tiff.py IN.png OUT.tif` writes the Extended Data TIFF (RGB, LZW, 300 ppi) from the PNG render of a
+figure drawn as SVG (ED Figs. 4, 7, and 8).
+
 The documented commands (READMEs, `hg002/conf/hg002.yaml`, `robs/conf/config.template.yaml`) use the
 option. Without it each script draws the submitted figure, byte for byte.
