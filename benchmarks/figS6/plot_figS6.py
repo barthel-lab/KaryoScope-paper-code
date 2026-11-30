@@ -131,6 +131,15 @@ def main():
         "figure.dpi": 150,
     })
 
+    # Without Arial, matplotlib falls back to DejaVu Sans with only a log
+    # message, and the SVG/PDF differ from the published figure at exit 0.
+    from matplotlib import font_manager
+    try:
+        font_manager.findfont("Arial", fallback_to_default=False)
+    except ValueError:
+        raise SystemExit("Arial not found by matplotlib; install it or point "
+                         "fontconfig at it (see benchmarks/README.md)")
+
     mm = 1 / 25.4
     fig = plt.figure(figsize=(183 * mm, 140 * mm))
     gs = fig.add_gridspec(2, 2, height_ratios=[1.0, 0.85], hspace=0.42, wspace=0.22,

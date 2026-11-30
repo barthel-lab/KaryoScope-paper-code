@@ -325,6 +325,23 @@ cs_data <- bind_rows(
   read_contrast(CS_CONTRAST_HAP2, "hap2")
 )
 
+# Stop on labels the hard-coded axis orders do not list: such rows are
+# otherwise dropped from the bars and matrices without a warning (e.g. contrast
+# tables made with another database vocabulary).
+check_labels <- function(df, truth_ok, pred_ok, what) {
+  bad_t <- setdiff(unique(df$truth), truth_ok)
+  bad_p <- setdiff(unique(df$prediction), pred_ok)
+  if (length(bad_t) || length(bad_p)) {
+    stop(sprintf("%s: labels not in the plotting order (truth: %s; prediction: %s)",
+                 what, paste(bad_t, collapse = ", "), paste(bad_p, collapse = ", ")))
+  }
+}
+check_labels(rm_data, RM_TRUTH_ORDER, RM_PREDICTION_ORDER, "RepeatMasker")
+check_labels(cs_data, CENSAT_LEAF_ORDER, CENSAT_PREDICTION_ORDER, "CenSat")
+if (!"Arial" %in% systemfonts::system_fonts()$family) {
+  stop("Arial is not installed (or not visible to fontconfig); the PDF would silently use another font")
+}
+
 message(sprintf("  RepeatMasker: %s rows, %.1f Gb total",
                 format(nrow(rm_data), big.mark = ","), sum(rm_data$bp) / 1e9))
 message(sprintf("  CenSat:       %s rows, %.1f Gb total",
