@@ -59,6 +59,32 @@ Fix: the v1 region set was regenerated exactly and rebuilt with HKS at each *k*
        $ARCH/resources/KS_human_CHM13/CHM13/KS_human_CHM13.CHM13.fasta.gz.fai \
        CHM13.censat.processed.v1.bed CHM13_reg.v1.bed CHM13_reg.v1.priority.txt gen_v1.py
    ```
+
+   The same files from public sources only (checked 2026-11-30: `CHM13_reg.v1.bed` sha256
+   `5acf54ac91b04f22…` and the committed priority file, byte for byte). The archive's
+   `old.CHM13.censat.processed.bed` is `process_censat.py` at `4ca01d8` on the T2T CenSat v2.1 BED;
+   the public `barthel-lab/KaryoScope-archive` `main` (`4434885`) has the `cbc091d` version of
+   `process_censat.py`, which drops the `rDNA` rows itself (its output equals the `awk` step above),
+   and the `0d1cb76` version of `get_region_featureset.py` (same git blob):
+
+   ```bash
+   U=https://raw.githubusercontent.com/barthel-lab/KaryoScope-archive/4434885/workflow/scripts
+   curl -L -o process_censat.py $U/process_censat.py
+   curl -L -o gen_v1.py $U/get_region_featureset.py
+   curl -L -o chm13v2.0_censat_v2.1.bed \
+       https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/annotation/chm13v2.0_censat_v2.1.bed
+   curl -L https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/analysis_set/chm13v2.0.fa.gz \
+       | zcat | bgzip > CHM13.fasta.gz && samtools faidx CHM13.fasta.gz
+   seqtk telo CHM13.fasta.gz > CHM13.telo.bed
+   python3 -c "import runpy, types; runpy.run_path('process_censat.py', run_name='__main__',
+       init_globals={'snakemake': types.SimpleNamespace(input=['CHM13.telo.bed', 'chm13v2.0_censat_v2.1.bed'],
+                                                        output=['CHM13.censat.processed.v1.bed'])})"
+   python3 scripts/v1-region-rebuild/run_v1_generator.py CHM13.fasta.gz.fai \
+       CHM13.censat.processed.v1.bed CHM13_reg.v1.bed CHM13_reg.v1.priority.txt gen_v1.py
+   ```
+
+   `CHM13.fasta.gz.fai` here is byte-identical to the archive's
+   `CHM13/KS_human_CHM13.CHM13.fasta.gz.fai`, and `CHM13.telo.bed` to its `CHM13.telo.bed`.
 4. Build with `build.k{21,31,51}.yaml`. **Use `build: external_memory:`** — 20 GB peak
    instead of ~75 GB, and the jobs schedule immediately at 40 GB. Measured on Ice Lake,
    16 threads: 15 min (*k* = 21), 17.5 min (*k* = 31), 36.5 min (*k* = 51); peak RSS
