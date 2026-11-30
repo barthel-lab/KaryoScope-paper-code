@@ -2,7 +2,7 @@
 
 `conf/` and `scripts/check_data.sh` are from `barthel-lab/KaryoScope-HG002` at
 commit `27885ba`. `requirements.txt` is the original pin list and is kept for
-the record. Use `../environment/figures.yml` instead. Changes from that commit:
+the record. Use `../environment/finals.yml` instead (see Run). Changes from that commit:
 
 - `conf/hg002.yaml` runs only the `iscn.assembly_figure` step, points
   `scripts.iscn` at `../vendored/KaryoScope-ISCN`, and has a placeholder for
@@ -31,18 +31,83 @@ v1.1 diploid assembly with the `KS_human_CHM13_v2` database:
 `scripts/check_data.sh` lists what is missing. On the TGen cluster the BEDs were
 under `$KS_PROJECTS/KaryoScope/results/HG002/assembly/combined/KaryoScope/`.
 
-## Run
+The figure reads three of them: `chromosome...binned1000000` (the genome tracks),
+`region...binned100000` (the centromere zooms), and `subtelomeric...binned100` (the
+telomere zooms). The others are checked by `check_data.sh` but not read.
+
+### How the BEDs were made
+
+On 2026-04-09, by the KaryoScope-archive Snakemake pipeline at commit `7c976e04` (public in
+`barthel-lab/KaryoScope-museum`), run from `$KS_PROJECTS/KaryoScope` (commands from its
+`.snakemake/metadata`). The diploid assembly was not annotated as one file: each haplotype
+was annotated, then the two were scaffolded together, and only presmoothed annotations
+were used.
+
+1. Annotate each haplotype, `HG002.hap1.fasta.gz` = `$KS_REFERENCES/HG002/hg002v1.1_PATERNAL.fasta.gz`
+   and `HG002.hap2.fasta.gz` = `...MATERNAL.fasta.gz`, with `KS_human_CHM13_v2` (KMC): the two
+   commands in `../benchmarks/README.md` ("The KaryoScope annotations"), for the feature sets
+   `chromosome`, `region`, and `subtelomeric`. These are the same April files as the Fig. 2
+   inputs, in `$KS_PROJECTS/KaryoScope/results/_archive_40thread/HG002/hap{1,2}/`.
+2. Scaffold and bin, with `bin_features.py`, `scaffold_stats.py`, and `scaffold_features_cli.py`
+   from `workflow/scripts/` at `7c976e04` (Python standard library only; this `bin_features.py`
+   is not the `4434885` copy in `../vendored/KaryoScope-archive/`), `seqtk` 1.5, and the
+   database's `hierarchy.tsv` (`$DB`):
 
 ```bash
-conda env create -f ../environment/figures.yml && conda activate ks-paper-figures
-export PYTHONNOUSERSITE=1
-export KS_RESOURCES=$PWD/../vendored/KaryoScope-archive-resources/resources
-sed -i "s|<KS_RESOURCES>|$KS_RESOURCES|" conf/hg002.yaml
-PYTHONPATH=../vendored/KaryoScope-conductor python -m karyoscope_conductor --config conf/hg002.yaml
+D=KS_human_CHM13_v2
+for h in hap1 hap2; do
+  seqtk telo HG002.$h.fasta.gz > HG002.$h.telo
+  for fs in chromosome region; do
+    python bin_features.py -b 1000000 --hierarchy $DB/hierarchy.tsv --feature-set $fs \
+        -i HG002.$h.$D.$fs.presmoothed.features.bed.gz -o - \
+      | bgzip -c > HG002.$h.$D.$fs.presmoothed.unscaffolded.binned1000000.specific.features.bed.gz
+  done
+done
+python scaffold_stats.py \
+    --chromosome_bed HG002.hap{1,2}.$D.chromosome.presmoothed.unscaffolded.binned1000000.specific.features.bed.gz \
+    --region_bed HG002.hap{1,2}.$D.region.presmoothed.unscaffolded.binned1000000.specific.features.bed.gz \
+    --telo HG002.hap1.telo HG002.hap2.telo \
+    --output HG002.$D.presmoothed.scaffold_stats.tsv --min_scaffold_length 5000000
+for fs in chromosome region repeat gene acrocentric subtelomeric; do
+  out=HG002.assembly.$D.$fs.presmoothed.scaffolded.features.bed
+  python scaffold_features_cli.py --stats HG002.$D.presmoothed.scaffold_stats.tsv \
+      --bed HG002.hap{1,2}.$D.$fs.presmoothed.features.bed.gz --output $out
+  bgzip -@ 40 $out
+  for b in 100 100000 1000000; do
+    python bin_features.py -b $b -i $out.gz -o - \
+      | bgzip -c > HG002.assembly.$D.$fs.presmoothed.scaffolded.binned$b.features.bed.gz
+  done
+done
 ```
 
-Output: `results/assembly_figure/HG002_figure_v2_v1cen_grid.{svg,png}` and
-`results/assembly_figure/HG002_fig1b_two_rows.{svg,png}`.
+Checked 2026-11-30 (SLURM) from the April per-haplotype presmoothed BEDs: the two `.telo`
+files, the four unscaffolded 1 Mb BEDs, `scaffold_stats.tsv`, the three scaffolded BEDs, and
+the three binned files the figure reads equal the files on the cluster (decompressed content
+byte for byte; the three binned bgzip files are also byte-identical). "Run" below, with
+`data/KS_human_CHM13_v2/` holding only these three remade files and the committed window
+file, gives both SVGs byte-identical to the final ones. The annotation step itself was
+checked on hap1 (see `../benchmarks/README.md`).
+
+## Run
+
+Run it in `../environment/finals.yml`, the environment the final Fig. 1 was drawn in, with
+Arial set up as in "Fig. 1" below:
+
+```bash
+conda env create -f ../environment/finals.yml && conda activate ks-paper-finals
+export PYTHONNOUSERSITE=1
+export KS_RESOURCES=$PWD/../vendored/KaryoScope-archive-resources/resources
+sed "s|<KS_RESOURCES>|$KS_RESOURCES|" conf/hg002.yaml > conf/hg002.run.yaml
+PYTHONPATH=../vendored/KaryoScope-conductor python -m karyoscope_conductor --config conf/hg002.run.yaml
+```
+
+Output: `results/assembly_figure/HG002_figure_v2_v1cen_grid.svg` and
+`results/assembly_figure/HG002_fig1b_two_rows.svg`. `finals.yml` has no `rsvg-convert`, so
+the conductor writes no PNG there and gives no message about it (in an environment with
+`rsvg-convert` it also writes a `.png` next to each SVG). Fig. 1 is composed from the SVG.
+In `figures.yml` the same commands run, but the SVG is not byte-identical to the final: with
+the fontconfig of "Fig. 1" the colour key and scale legend of panel c move by up to 0.004 mm,
+and without it (no Arial in that environment) by up to 3 mm.
 
 ## Fig. 1
 
