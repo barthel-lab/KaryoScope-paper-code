@@ -1,7 +1,8 @@
 # Provenance: vendored/KaryoScope-archive/workflow/scripts
 
 The scripts that the rules of `benchmarks/fig2/benchmark.smk` call to make the six
-`*.contrast.tsv` tables, and the CHM13 truth sets `CHM13_rep.bed` and `CHM13_reg.bed` they compare against of Fig. 2 and Extended Data Fig. 5 (and the runtime aggregation rule in
+`*.contrast.tsv` tables of Fig. 2 and Extended Data Fig. 5, and the CHM13 truth sets `CHM13_rep.bed`
+and `CHM13_reg.bed` that the CHM13 tables are compared with (and the runtime aggregation rule in
 the same file). They are copied byte for byte from the KaryoScope-archive Snakemake pipeline
 checkout at `$KS_SOFTWARE/github/barthel/KaryoScope-archive` (HEAD `7c976e04`), the checkout
 the tables were made from on 2026-04-21. No header was added, so each file's sha256 equals that
