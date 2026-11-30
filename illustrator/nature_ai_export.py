@@ -269,6 +269,48 @@ def tidy_leaders(page, spans_, faces):
     return len(rows), len(moves)
 
 
+TF = re.compile(rb"/([^\s/\[\]()<>{}%]+)\s+[-+.\d]+\s+Tf")
+
+
+def drop_unused_fonts(doc):
+    """Remove font resources that no text operator uses. After --arial the original fonts of the
+    artwork (often base-14 Helvetica, not embedded) stay attached to its form XObjects although
+    every glyph was set again in Arial. Resources shared by several streams keep a font that any of
+    them uses. Returns the number of font entries removed."""
+    used, owners = {}, {}
+    for xref in range(1, doc.xref_length()):
+        try:
+            is_stream = doc.xref_is_stream(xref)
+            typ = doc.xref_get_key(xref, "Type")[1]
+            sub = doc.xref_get_key(xref, "Subtype")[1]
+        except Exception:
+            continue
+        if typ == "/Page":
+            data = b"".join(doc.xref_stream(c) or b"" for c in doc[[p.xref for p in doc].index(xref)].get_contents())
+        elif is_stream and sub == "/Form":
+            data = doc.xref_stream(xref) or b""
+        else:
+            continue
+        kind, val = doc.xref_get_key(xref, "Resources")
+        res = ("xref", int(val.split()[0])) if kind == "xref" else ("own", xref)
+        owners.setdefault(res, xref)
+        used.setdefault(res, set()).update(m.decode("latin-1") for m in TF.findall(data))
+    removed = 0
+    for (kind, rx), names in used.items():
+        host, prefix = (rx, "Font") if kind == "xref" else (rx, "Resources/Font")
+        fkind, fval = doc.xref_get_key(host, prefix)
+        if fkind == "null":
+            continue
+        if fkind == "xref":   # the font dict itself is an indirect object
+            host, prefix = int(fval.split()[0]), ""
+        keys = doc.xref_get_keys(host) if not prefix else [k for k in re.findall(r"/([^\s/<>\[\]()]+)\s", fval)]
+        for k in keys:
+            if k not in names:
+                doc.xref_set_key(host, f"{prefix}/{k}" if prefix else k, "null")
+                removed += 1
+    return removed
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ai")
@@ -534,6 +576,8 @@ def main():
     vec = fitz.open()
     vp = vec.new_page(width=clip.width * scale, height=clip.height * scale)
     vp.show_pdf_page(vp.rect, doc, 0, clip=clip)
+    # --arial set every text again in Arial: drop the fonts of the artwork that no text uses now.
+    fonts_dropped = drop_unused_fonts(vec) if a.arial else 0
     vec.save(str(out.with_suffix(".pdf")), garbage=3, deflate=True)
 
     sizes = [round(s["size"] * scale, 2) for s in spans(page)
@@ -548,7 +592,7 @@ def main():
           + (f"; enlarged to {a.min_pt} pt: {len(grow)}, tick labels removed: "
              f"{[s['text'] for s in thinned]}" if a.min_pt else "")
           + (f"; re-inserted (collateral): {len(collateral)}" if collateral else "")
-          + (f"; set again in Arial: {len(converted)}" if a.arial else "")
+          + (f"; set again in Arial: {len(converted)}, unused font resources removed: {fonts_dropped}" if a.arial else "")
           + (f"; labels renamed: {len(renamed)}" if a.arial and (a.rename or a.display_names) else "")
           + (f"; leaders set again: {tidied[0]}, bars moved: {tidied[1]}" if a.arial and a.tidy_leaders else "")
           + (f"; hidden layers removed: {', '.join(hidden)}" if hidden else ""))

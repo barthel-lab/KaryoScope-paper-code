@@ -26,7 +26,7 @@ python3 nature_ai_export.py FIGURE.ai OUT_PREFIX [flags]
 |---|---|
 | Fig. 1 (first submission, panels a-e) | `--relabel C=E,E=C` (the chromosome tree becomes c and the subtelomeric tree e, so panels are cited in order, while the `.ai` keeps its letters). The revised Fig. 1 is not exported with this script. |
 | Fig. 5 | `--min-pt 5 --width-mm 180 --height-mm 170 --arial`, plus the display-name options (below) |
-| ED Fig. 1 | `--min-pt 5 --arial` (the scale-bar label "10 Mbp"), plus `--display-names v2 --no-multigroup` |
+| ED Fig. 1 | `--min-pt 5 --max-pt 7 --arial` (the scale-bar label "10 Mbp"; the "chromosome" tree header prints at 7.07 pt without the cap), plus `--display-names v2 --no-multigroup` |
 | ED Figs. 2 and 3 | `--max-pt 7 --arial`, run on the RGB copy (below). In ED Fig. 3 the cap brings the "subtelomeric" tree header from 7.03 to 7.0 pt. |
 | Supp. Fig. 1 | `--arial`, run on the RGB copy (below) |
 | ED Fig. 9 | `--max-pt 7 --anchor center --drop-small --arial`, then `ed_fig9_panels.py` on the exported PDF (below) |
@@ -112,7 +112,7 @@ text again, so `nature_ai_export.py` can print the same names without the `.ai` 
   before them needs the room.
 
 ```bash
-python illustrator/nature_ai_export.py supfig1.ai ED_Fig1 --min-pt 5 --arial \
+python illustrator/nature_ai_export.py supfig1.ai ED_Fig1 --min-pt 5 --max-pt 7 --arial \
     --display-names v2 --no-multigroup --tidy-leaders
 python illustrator/nature_ai_export.py supfig2.rgb.pdf ED_Fig2 --max-pt 7 --arial \
     --display-names v2 --no-multigroup --tidy-leaders
