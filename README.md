@@ -78,6 +78,17 @@ indexed in `revision/README.md`.
 | `HKS_human_CHM13_v2` (HKS) | benchmarks, A2, A4, A5, A7 | [doi:10.5281/zenodo.21150216](https://doi.org/10.5281/zenodo.21150216) (`karyoscope download`) |
 | `HKS_arabidopsis_ColCEN` (HKS) | ED Fig. 4 (A3) | [doi:10.5281/zenodo.21800055](https://doi.org/10.5281/zenodo.21800055) (`karyoscope download`) |
 
+The cluster copy of `HKS_human_CHM13_v2` (`$KS_SOFTWARE/github/barthel/KaryoScope/resources/registry/HKS_human_CHM13_v2`)
+has a seventh feature set, `strand`, that is not in the Zenodo deposit. Its index
+(`index/features.strand.hksf` and `index/features.strand.hierarchy.txt`, built with hks 0.4.0) was
+copied into the registry on 2026-10-23 and registered on 2026-11-04: `manifest.yaml` lists it under
+`feature_sets` (with `feature_set_options.strand`), and `hierarchy.tsv` and `colors.tsv` have its three
+labels (`plus`, `minus`, `both`). `features.tsv` has no `strand` column. The registry keeps the
+previous `manifest.yaml`, `hierarchy.tsv`, and `colors.tsv` as `*.bak.20261104`, and
+`strand_featureset/` holds the set's build scripts, README, and provenance. The addition did not
+change the base index or the index files of the other six sets, and no analysis in this repository
+uses `strand`.
+
 The D4Z4 and centromere windows were binned with
 `vendored/KaryoScope-archive/bin_features.py`, and the Robertsonian windows with
 `karyoscope bin` (v1.1.0). Exact commits and run dates are in
