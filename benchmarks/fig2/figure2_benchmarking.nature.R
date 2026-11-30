@@ -427,13 +427,14 @@ message(sprintf("  CenSat:       %s rows, %.1f Gb total",
 
 # --paired: two bars per label in one panel (upper bar haplotype 1, lower bar haplotype 2).
 PAIRED <- isTRUE(opt$paired)
+OUTLINES <- PAIRED
 paired_bars <- function(plot_data, order, colours, title, legend_rows = 1) {
   lv <- rev(order)
   plot_data <- plot_data %>%
     mutate(row = as.numeric(factor(as.character(truth), levels = lv)),
            y = row + ifelse(haplotype == "hap1", 0.21, -0.21))
-  # "h1" and "h2" beside the two bars of the first label only
-  hap_key <- data.frame(x = 1.02, y = length(lv) + c(0.40, -0.40), label = c("h1", "h2"))
+  # "pat" and "mat" beside the two bars of the first label only, the same distance above and below them
+  hap_key <- data.frame(x = 1.02, y = length(lv) + c(0.40, -0.40), label = c("pat", "mat"))
   ggplot(plot_data, aes(x = pct, y = y, fill = compat_display)) +
     geom_col(position = "stack", width = 0.32, orientation = "y") +
     geom_text(data = hap_key, aes(x = x, y = y, label = label), inherit.aes = FALSE,
@@ -537,7 +538,9 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
   agg_data <- data %>%
     filter(stage == stage_filter) %>%
     group_by(truth, prediction) %>%
-    summarise(bp = sum(bp), compatible = all(compatibility == "compatible"), .groups = "drop")
+    summarise(bp = sum(bp), compatibility = first(compatibility), .groups = "drop") %>%
+    mutate(agree = case_when(compatibility == "equivalent" ~ "Equivalent",
+                             compatibility == "compatible" ~ "Compatible", TRUE ~ "no"))
 
   truth_labels <- intersect(truth_order, unique(agg_data$truth))
   pred_labels <- intersect(prediction_order, unique(agg_data$prediction))
@@ -556,15 +559,19 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
 
   p_heat <- ggplot(plot_data, aes(x = x_pos, y = truth, fill = pct)) +
     geom_tile(colour = "white", linewidth = 0.3) +
+    # Outline the cells that agree with the truth, in the colours of the bar panels: Equivalent
+    # (the truth label itself) and Compatible (a parent of the truth label). Cells without an outline
+    # disagree. Only cells that print a number are outlined.
+    (if (OUTLINES) list(
+      geom_tile(data = function(d) d[d$agree == "Equivalent" & d$pct >= 0.005, ], fill = NA,
+                colour = rm_compat_colours[["Equivalent"]], linewidth = 0.5, width = 0.86, height = 0.86),
+      geom_tile(data = function(d) d[d$agree == "Compatible" & d$pct >= 0.005, ], fill = NA,
+                colour = rm_compat_colours[["Compatible"]], linewidth = 0.5, width = 0.86, height = 0.86)
+    ) else NULL) +
     geom_text(
       aes(label = ifelse(pct >= 0.005, percent(pct, accuracy = 1, suffix = ""), "")),
       size = 1.8, colour = "black"
     ) +
-    # --paired: outline the cells that are compatible calls (a parent of the truth label), in the
-    # Compatible colour of the bar panels. Only cells that print a number are outlined.
-    (if (PAIRED) geom_tile(data = function(d) d[d$compatible & d$pct >= 0.005, ], fill = NA,
-                           colour = rm_compat_colours[["Compatible"]], linewidth = 0.5,
-                           width = 0.86, height = 0.86) else NULL) +
     scale_fill_gradient(
       low = "white", high = "#2166AC",
       labels = percent_format(suffix = ""),

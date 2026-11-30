@@ -35,6 +35,8 @@ option_list <- list(
               help = "KaryoScope hierarchy file"),
   make_option("--outdir", type = "character", default = "main",
               help = "Output directory [default: %default]"),
+  make_option("--outlines", action = "store_true", default = FALSE,
+              help = "Trial: outline the matrix cells that agree with the truth (Equivalent and Compatible), as in the trial Fig. 2"),
   make_option("--display-names", action = "store_true", default = FALSE, dest = "display_names",
               help = "Print feature labels by their display names (common/display_names.py)")
 )
@@ -258,7 +260,10 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
   plot_data <- data %>%
     filter(stage == stage_filter) %>%
     group_by(truth, prediction) %>%
-    summarise(bp = sum(bp), .groups = "drop")
+    summarise(bp = sum(bp), compatibility = first(compatibility), .groups = "drop") %>%
+    mutate(agree = case_when(compatibility == "equivalent" ~ "Equivalent",
+                             compatibility == "compatible" ~ "Compatible", TRUE ~ "no"))
+  OUTLINES <- isTRUE(opt$outlines)
 
   truth_labels <- intersect(truth_order, unique(plot_data$truth))
   pred_labels <- intersect(prediction_order, unique(plot_data$prediction))
@@ -275,6 +280,15 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
 
   ggplot(plot_data, aes(x = prediction, y = truth, fill = pct)) +
     geom_tile(colour = "white", linewidth = 0.3) +
+    # Outline the cells that agree with the truth, in the colours of the bar panels: Equivalent
+    # (the truth label itself) and Compatible (a parent of the truth label). Cells without an outline
+    # disagree. Only cells that print a number are outlined.
+    (if (OUTLINES) list(
+      geom_tile(data = function(d) d[d$agree == "Equivalent" & d$pct >= 0.005, ], fill = NA,
+                colour = rm_compat_colours[["Equivalent"]], linewidth = 0.5, width = 0.86, height = 0.86),
+      geom_tile(data = function(d) d[d$agree == "Compatible" & d$pct >= 0.005, ], fill = NA,
+                colour = rm_compat_colours[["Compatible"]], linewidth = 0.5, width = 0.86, height = 0.86)
+    ) else NULL) +
     geom_text(
       aes(label = ifelse(pct >= 0.005, percent(pct, accuracy = 1, suffix = ""), "")),
       size = 1.8, colour = "black"
