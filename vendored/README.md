@@ -88,6 +88,18 @@ and ties are broken alphabetically), so it does not reproduce these windows.
 is the same code under a different header.
 
 
+## KaryoScope-archive benchmark scripts (`KaryoScope-archive/workflow/scripts/`)
+
+The nine Python scripts that the rules of `benchmarks/fig2/benchmark.smk` call: the truth
+processing for the Fig. 2 and Extended Data Fig. 5 contrast tables (`process_repeatmasker.py`,
+`priority_merge.py`, `find_n_regions.py`, `fill_gaps.py`, `process_censat.py`,
+`fill_gaps_censat.py`, `trim_bed_ends.py`), the per-base classification (`contrast_HG002.py`),
+and the runtime aggregation (`aggregate_assembly_benchmarks.py`). They are copied unmodified
+from the pipeline checkout at `7c976e04` (the commit named above for the resources), five of
+them from its working tree, where they were never committed. `PROVENANCE.md` there lists each
+file's source and sha256. `revision/concordance/ks_concord.sh` also uses `fill_gaps.py` and
+`contrast_HG002.py` from here.
+
 ## KaryoScope-ISCN analysis modules (`KaryoScope-ISCN/src/`, at `5507369`)
 
 The A6 Robertsonian parameter sweep and the A2 step 3 k-sweep import
