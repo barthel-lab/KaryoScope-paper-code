@@ -200,10 +200,11 @@ Copy `conf/config.template.yaml` to `conf/robs.yaml` (or anywhere, and set
 ### 5. Run
 
 In `environment/figures.yml`, from this directory, with `data/robs/` filled as
-in step 2. Extended Data Fig. 7 d also needs `tabix` (htslib) on `PATH`. The
-scripts name Arial for every text (since 2026-11-21; before, the generic
-`sans-serif`): install it, or the renderer substitutes another face and the
-layout shifts.
+in step 2. The environment includes htslib, which provides the `tabix` that
+Extended Data Fig. 7 d calls. The scripts name Arial for every text (since
+2026-11-21; before, the generic `sans-serif`): install it (see
+`../environment/README.md`, "Arial"), or the renderer substitutes another face
+and the layout shifts.
 
 ```bash
 conda activate ks-paper-figures; export PYTHONNOUSERSITE=1 ROBS_CONFIG=conf/robs.yaml
