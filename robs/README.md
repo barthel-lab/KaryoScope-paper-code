@@ -59,8 +59,9 @@ the filled configuration under the terms of that access.
 
 All three steps were checked on one sample (see What reproduces). Versions:
 **annotate and scaffold with KaryoScope v1.1.0** (tag `4c09ce5`,
-doi:10.5281/zenodo.20657817) and the `KS_human_CHM13` (v1, KMC) database from
-the KaryoScope database registry. **Bin with `karyoscope bin`** from v1.1.0 or
+doi:10.5281/zenodo.20657817) and the `KS_human_CHM13` (v1, KMC) database, which is not in the KaryoScope database
+registry: install it from Zenodo record 17873678 and the files in
+`vendored/KaryoScope-db-KS_human_CHM13/` (see the README there). **Bin with `karyoscope bin`** from v1.1.0 or
 v2.3.0 (both give the same figures).
 
 a. Annotate and scaffold both haplotypes of each assembly (about 70 min and

@@ -71,6 +71,13 @@ indexed in `revision/README.md`.
 | Annotations behind Figs. 1–3, ED Fig. 7, and the D4Z4 and centromere inputs | v1.1.0 ([doi:10.5281/zenodo.20657817](https://doi.org/10.5281/zenodo.20657817)) |
 | Runtime and memory benchmarks, tool comparison, and the *k*-length, divergence, and cross-genome analyses | v2.3.0 ([doi:10.5281/zenodo.21852728](https://doi.org/10.5281/zenodo.21852728)) with hks 0.4.0 |
 
+| database | used for | source |
+|---|---|---|
+| `KS_human_CHM13` (v1, KMC) | Figs. 3–5, ED Figs. 7–8, Supp. Fig. 2 | index: [doi:10.5281/zenodo.17873678](https://doi.org/10.5281/zenodo.17873678); other files: `vendored/KaryoScope-db-KS_human_CHM13/` (not in the registry) |
+| `KS_human_CHM13_v2` (KMC) | Figs. 1–2, ED Fig. 5, ED Table 1 and Supp. Table 1 (KMC rows), A4 (one control run) | [doi:10.5281/zenodo.20217996](https://doi.org/10.5281/zenodo.20217996) (`karyoscope download`) |
+| `HKS_human_CHM13_v2` (HKS) | benchmarks, A2, A4, A5, A7 | [doi:10.5281/zenodo.21150216](https://doi.org/10.5281/zenodo.21150216) (`karyoscope download`) |
+| `HKS_arabidopsis_ColCEN` (HKS) | ED Fig. 4 (A3) | [doi:10.5281/zenodo.21800055](https://doi.org/10.5281/zenodo.21800055) (`karyoscope download`) |
+
 The D4Z4 and centromere windows were binned with
 `vendored/KaryoScope-archive/bin_features.py`, and the Robertsonian windows with
 `karyoscope bin` (v1.1.0). Exact commits and run dates are in
