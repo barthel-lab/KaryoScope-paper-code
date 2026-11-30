@@ -6,7 +6,7 @@ same tree is Fig. 1b and Extended Data Fig. 2b, so the figure now shows panel a 
 points to those. This script takes the PDF written by nature_ai_export.py, cuts the page just above
 the panel letter b, and leaves out the letter a. Nothing is redrawn.
 
-    python illustrator/nature_ai_export.py supfig4.rgb.pdf SuppFig1_export --arial --display-names v2 \
+    python illustrator/nature_ai_export.py supfig4.rgb.pdf SuppFig1_export --arial --display-names v2 --novel-black \
         --rename "p arm telomere (satellite featureset)=p arm telomere (region feature set)" \
         --rename "q arm telomere (satellite featureset)=q arm telomere (region feature set)"
     python illustrator/keep_panel_a.py SuppFig1_export.pdf SuppFig1
