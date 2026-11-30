@@ -33,7 +33,7 @@ chromosomes and chrY are clustered in step 3 and dropped at
 conda env create -f ../environment/centromere.yml     # ks-paper-centromere
 conda activate ks-paper-centromere
 export PYTHONNOUSERSITE=1
-PER_CHR_BED_DIR=$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed \
+PER_CHR_BED_DIR=inputs \
 QC_TSV=qc/tables/aggregate_qc_v4.curated.tsv \
 COLORS_DIR=$KS_RESOURCES/databases/KS_human_CHM13 \
 OUT_DIR=<output dir> \
@@ -50,11 +50,13 @@ versions that give the published counts are pinned in the environment file.
 
 - **Per-chromosome centromere BEDs**: KaryoScope `region` feature set, v1
   database `KS_human_CHM13`, pre-smoothing, on the HPRC Release 2 assemblies,
-  clipped to each centromere interval and binned at 100 kb. How they were made
-  is described in the manuscript Methods. On the TGen cluster they are
-  `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`
-  (93,452 rows, 6,138 contigs; the 24 files concatenated in chr1..22, X, Y order have sha256
-  `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). On the TGen cluster
+  clipped to each centromere interval and binned at 100 kb. They are committed, gzipped, in
+  `inputs/` (`inputs/SHA256SUMS` lists the sha256 of each file, plain and gzipped; 93,452 rows,
+  6,138 contigs; the 24 files concatenated in chr1..22, X, Y order have sha256
+  `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). The driver reads them
+  gzipped (it decompresses them into a temporary directory) and uses `inputs/` when
+  `PER_CHR_BED_DIR` is not set. The originals are on the TGen cluster in
+  `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`. On the TGen cluster
   `KS_PROJECTS` is `/tgen_labs/barthel/projects`. The centromere intervals follow
   KaryoScope-archive `workflow/scripts/get_centromeres.py` (rule `get_centromeres_assembly` in
   `workflow/rules/smooth.smk`), the procedure of the Supplementary Methods. These 24 files are
