@@ -91,7 +91,7 @@ hand. `aggregate_qc.py --curate` drops them with an explicit filter
 ## Run
 
 ```bash
-bash download_prerelease_qc.sh qc_calls          # ~1,386 small BEDs
+JOBS=16 bash download_prerelease_qc.sh qc_calls  # 1,386 small BEDs; 21 min with 16 at a time (about 2.5 h one at a time)
 python3 build_master_qc_table.py --qc-index prerelease_qc_index.tsv --qc-dir qc_calls \
     --contigs inputs/cm_contigs.tsv --regions inputs/regions.tsv -o master_qc_table.full.tsv
 python3 aggregate_qc.py master_qc_table.full.tsv > aggregate_qc_v4.tsv
