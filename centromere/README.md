@@ -33,9 +33,9 @@ chromosomes and chrY are clustered in step 3 and dropped at
 conda env create -f ../environment/centromere.yml     # ks-paper-centromere
 conda activate ks-paper-centromere
 export PYTHONNOUSERSITE=1
-PER_CHR_BED_DIR=<dir with pangenome.chr{1..22,X,Y}.centromere.KS_human_CHM13.presmoothed.region.bed> \
-QC_TSV=<NucFlag/Flagger QC table, see below> \
-COLORS_DIR=<KS_human_CHM13 database directory, for the colour palettes> \
+PER_CHR_BED_DIR=$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed \
+QC_TSV=qc/tables/aggregate_qc_v4.curated.tsv \
+COLORS_DIR=$KS_RESOURCES/databases/KS_human_CHM13 \
 OUT_DIR=<output dir> \
   bash scripts/HPRC2_centromere_analysis.sh
 ```
@@ -53,7 +53,12 @@ versions that give the published counts are pinned in the environment file.
   clipped to each centromere interval and binned at 100 kb. How they were made
   is described in the manuscript Methods. On the TGen cluster they are
   `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`
-  (93,452 rows, 6,138 contigs).
+  (93,452 rows, 6,138 contigs; the 24 files concatenated in chr1..22, X, Y order have sha256
+  `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). On the TGen cluster
+  `KS_PROJECTS` is `/tgen_labs/barthel/projects`. The centromere intervals follow
+  KaryoScope-archive `workflow/scripts/get_centromeres.py` (rule `get_centromeres_assembly` in
+  `workflow/rules/smooth.smk`), the procedure of the Supplementary Methods. These 24 files are
+  the starting point of this directory.
 - **QC table**: `qc/tables/aggregate_qc_v4.curated.tsv`, one row per
   (sample, haplotype, chromosome, region, contig) with the per-region counts of
   each Flagger/NucFlag flag (`_n_Col`, `_n_Dup`, `_n_Err`, `_n_NNN`, `_n_COLLAPSE`,
@@ -65,7 +70,11 @@ versions that give the published counts are pinned in the environment file.
   `e149eed58c72cfecc832f9feaf93455fc6b23c66cadcdc636cd41f6cc033f64e`), which
   differs from the committed table only in line endings (CRLF). Both give the
   same `*.pass.bed`.
-- **Colour palettes**: these affect only the SVG colours.
+- **Colour palettes**: `$KS_RESOURCES/databases/KS_human_CHM13` (in this repository, under
+  `vendored/KaryoScope-archive-resources/`). The dendrogram reads
+  `KS_human_CHM13.region.colors.txt` from it. A KaryoScope v2 registry directory has only
+  `colors.tsv`, and with it the dendrogram is drawn with every satellite block grey at exit 0.
+  The colours do not change any count.
 
 ## Expected output
 

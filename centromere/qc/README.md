@@ -127,6 +127,20 @@ sha256:
   sha256 `eefde8493f147e01db01723020a56555c5f6d6318a3ac497ce75386f053b6e06`
   (the value in `../README.md`).
 
+## ED Fig. 9a,b counts
+
+`edfig9_counts.py` prints the haplotypes retained after each filter, per chromosome, applied in the
+order of the figure (`Err`, then `COLLAPSE`, then `COLLAPSE_VAR`) with the join rule of
+`QCfilter_apply.R`:
+
+```bash
+python3 edfig9_counts.py tables/aggregate_qc_v4.curated.tsv "$PER_CHR_BED_DIR" > edfig9_counts.tsv
+```
+
+The totals are 6,138, 5,007, 4,865, and 4,650 (sha256 of the output
+`a673fb440855cef553a94b1cfa2ccadb57ac09e71ba7542c686a6fd85f7b933d`), and all 96 cells equal the
+numbers drawn in ED Fig. 9b.
+
 ## Sensitivity to the QC region
 
 The QC region is not the centromere interval that was clustered (the min/max of

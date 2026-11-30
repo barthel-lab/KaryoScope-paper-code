@@ -83,8 +83,18 @@ for c in "${required_chroms[@]}"; do
 done
 [[ -f "$QC_TSV"           ]] || { echo "ERROR: missing QC TSV: $QC_TSV"   >&2; exit 2; }
 [[ -d "$COLORS_DIR"       ]] || { echo "ERROR: missing colors dir: $COLORS_DIR" >&2; exit 2; }
+# KS_allchr_dendrogram.py reads <COLORS_DIR>/<basename>.region.colors.txt (KaryoScope v1 layout) and,
+# when it is absent, only warns and draws every satellite block grey. A v2 registry directory has no such file.
+COLORS_FILE="${COLORS_DIR}/$(basename "$COLORS_DIR").region.colors.txt"
+[[ -f "$COLORS_FILE"      ]] || { echo "ERROR: missing colors file: $COLORS_FILE (use \$KS_RESOURCES/databases/KS_human_CHM13)" >&2; exit 2; }
 command -v Rscript  >/dev/null || { echo "ERROR: Rscript not on PATH"     >&2; exit 2; }
 command -v python3  >/dev/null || { echo "ERROR: python3 not on PATH"     >&2; exit 2; }
+
+# Steps 1 and 2 run in other directories, so make the inputs absolute paths.
+PER_CHR_BED_DIR="$(realpath "$PER_CHR_BED_DIR")"
+QC_TSV="$(realpath "$QC_TSV")"
+COLORS_DIR="$(realpath "$COLORS_DIR")"
+OUT_DIR="$(realpath "$OUT_DIR")"
 
 # ---- Banner -----------------------------------------------------------------
 echo "=========================================================================="
@@ -137,7 +147,11 @@ PASS_BED="${OUT_DIR}/pangenome.ALLchr.centromere.KS_human_CHM13.presmoothed.regi
         centromere \
         Err=0 COLLAPSE=0 COLLAPSE_VAR=0
 )
-echo "    -> ${PASS_BED}  ($(wc -l < "$PASS_BED") rows)"
+n_pass=$(cut -f1,5 "$PASS_BED" | sort -u | wc -l)
+echo "    -> ${PASS_BED}  ($(wc -l < "$PASS_BED") rows, ${n_pass} contigs; the published run has 4650)"
+# QCfilter_apply.R joins BED and QC contig names as plain strings, so a naming mismatch gives an
+# empty pass.bed at exit 0.
+(( n_pass > 0 )) || { echo "ERROR: no contig passed QC; check that the BED and QC_TSV contig names match" >&2; exit 3; }
 
 # ---- Step 3: Per-chromosome clustering --------------------------------------
 echo
