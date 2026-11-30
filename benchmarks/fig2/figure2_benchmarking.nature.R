@@ -431,20 +431,24 @@ paired_bars <- function(plot_data, order, colours, title, legend_rows = 1) {
   lv <- rev(order)
   plot_data <- plot_data %>%
     mutate(row = as.numeric(factor(as.character(truth), levels = lv)),
-           y = row + ifelse(haplotype == "hap1", 0.19, -0.19))
+           y = row + ifelse(haplotype == "hap1", 0.21, -0.21))
+  # "h1" and "h2" beside the two bars of the first label only
+  hap_key <- data.frame(x = 1.02, y = length(lv) + c(0.40, -0.40), label = c("h1", "h2"))
   ggplot(plot_data, aes(x = pct, y = y, fill = compat_display)) +
-    geom_col(position = "stack", width = 0.34, orientation = "y") +
+    geom_col(position = "stack", width = 0.32, orientation = "y") +
+    geom_text(data = hap_key, aes(x = x, y = y, label = label), inherit.aes = FALSE,
+              size = 5 / .pt, hjust = 0, family = "Arial", colour = "grey20") +
+    coord_cartesian(xlim = c(0, 1), clip = "off") +
     scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
     scale_y_continuous(breaks = seq_along(lv), labels = LAB(lv),
                        limits = c(0.45, length(lv) + 0.55), expand = c(0, 0)) +
     scale_fill_manual(values = colours, name = "Concordance", drop = FALSE) +
-    labs(x = "Fraction of annotated bases", y = NULL, title = title,
-         subtitle = "Upper bar, haplotype 1 (paternal). Lower bar, haplotype 2 (maternal).") +
+    labs(x = "Fraction of annotated bases", y = NULL, title = title) +
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top",
           axis.text.y = element_text(size = rel(0.9)),
           plot.title = element_text(size = rel(1), hjust = 0),
-          plot.subtitle = element_text(size = 5.5, colour = "grey30", hjust = 0)) +
+          plot.margin = margin(2, 6, 2, 2, unit = "mm")) +
     guides(fill = guide_legend(nrow = legend_rows))
 }
 
@@ -533,7 +537,7 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
   agg_data <- data %>%
     filter(stage == stage_filter) %>%
     group_by(truth, prediction) %>%
-    summarise(bp = sum(bp), .groups = "drop")
+    summarise(bp = sum(bp), compatible = all(compatibility == "compatible"), .groups = "drop")
 
   truth_labels <- intersect(truth_order, unique(agg_data$truth))
   pred_labels <- intersect(prediction_order, unique(agg_data$prediction))
@@ -556,6 +560,11 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       aes(label = ifelse(pct >= 0.005, percent(pct, accuracy = 1, suffix = ""), "")),
       size = 1.8, colour = "black"
     ) +
+    # --paired: outline the cells that are compatible calls (a parent of the truth label), in the
+    # Compatible colour of the bar panels. Only cells that print a number are outlined.
+    (if (PAIRED) geom_tile(data = function(d) d[d$compatible & d$pct >= 0.005, ], fill = NA,
+                           colour = rm_compat_colours[["Compatible"]], linewidth = 0.5,
+                           width = 0.86, height = 0.86) else NULL) +
     scale_fill_gradient(
       low = "white", high = "#2166AC",
       labels = percent_format(suffix = ""),
