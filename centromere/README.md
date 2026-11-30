@@ -114,8 +114,9 @@ R 4.4.1):
   `revision/a6-parameter-sweeps/centromere-clustering/results/allchr_outlier_annotations.tsv`
   (48 rows, sha256 `d5be5c31…097bd0`, with the `n` column summing to 821).
 - `allchr_allele_summary.tsv`, `allchr_allele_pairs.tsv`, and
-  `allchr_allele_cooccurrence.tsv` are identical to the copies committed
-  on `pangenome_structure_V2` at `90e2874` (`agent_results/`).
+  `allchr_allele_cooccurrence.tsv` are identical to the copies in
+  `revision/a6-parameter-sweeps/centromere-clustering/results/` (from KaryoScope-analysis
+  `pangenome_structure_V2` at `90e2874`, `agent_results/`).
 
 The gated per-haplotype assignments are held in memory only and are not
 written to disk.
