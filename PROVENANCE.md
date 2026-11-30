@@ -14,6 +14,10 @@ published results. The changes made to each directory are listed in its README.
   `vendored/KaryoScope-archive/bin_features.py` (KaryoScope-archive `4434885`).
   KaryoScope's `bin` command uses a different labelling rule, so these windows
   need `bin_features.py`.
+- **Scaffolding and binning of the HG002 files of Fig. 1c**: `bin_features.py`,
+  `scaffold_stats.py`, and `scaffold_features_cli.py` from KaryoScope-archive `7c976e04`, in
+  `vendored/KaryoScope-archive/7c976e04/`. This `bin_features.py` is a later version than the
+  `4434885` one (`PROVENANCE.md` there lists the differences).
 - **KaryoScope v2.3.0** (tag `124f84a`, doi:10.5281/zenodo.21852728) with
   **hks 0.4.0** (HKS `04bbc52`): the benchmarks (Supp. Table 1, ED Fig. 6), the
   tool comparison (ED Table 1), and the *k*-length (A2), divergence (A5), and
@@ -62,7 +66,8 @@ published results. The changes made to each directory are listed in its README.
 | `vendored/KaryoScope-archive/workflow/scripts/` | KaryoScope-archive pipeline, committed at `7c976e04` and its working tree | `7c976e04` + working tree | the nine scripts behind the Fig. 2 and ED Fig. 5 contrast tables; sha256 in `PROVENANCE.md` there |
 | `vendored/KaryoScope-conductor/` | barthel-lab/KaryoScope-conductor | `0732e96` | ten files |
 | `vendored/KaryoScope-archive-resources/` | KaryoScope-archive pipeline | `7c976e04` | palettes, k-mer counts, and priority and hierarchy files |
-| `vendored/KaryoScope-archive/bin_features.py` | barthel-lab/KaryoScope-archive (public) | `4434885` | binning script for the D4Z4 and centromere windows |
+| `vendored/KaryoScope-archive/bin_features.py` | barthel-lab/KaryoScope-archive (public), `workflow/scripts/bin_features.py` | `4434885` | binning script for the D4Z4 and centromere windows (upstream sha256 `154fdf9422b6cbbf9f84a7f463372f9b40dc942db950d805288738781323b64e`; vendored copy with header `37331d4618e774aadc713880349b59fffdc925ae1701315da8716cdac340430a`) |
+| `vendored/KaryoScope-archive/7c976e04/` | KaryoScope-archive pipeline (public in barthel-lab/KaryoScope-museum), `workflow/scripts/` | `7c976e04` | `bin_features.py`, `scaffold_stats.py`, `scaffold_features_cli.py`: scaffolding and binning of the HG002 files of Fig. 1c (upstream and vendored sha256 in `PROVENANCE.md` there) |
 | `vendored/KaryoScope-archive/get_centromeres.py` | barthel-lab/KaryoScope-archive (public), `workflow/scripts/get_centromeres.py` | `5752434` | per-sample centromere intervals behind Fig. 5 (upstream sha256 `b1dda676e8d5afa6436da4a952acb5bd432cd2323aa309fa703dc4b68acd9c1c`; vendored copy with header `67b566b4f823510d727c7548d42acdb722a7e09c53d3e7064cc43841c3eb0d8b`) |
 | `vendored/KaryoScope-archive/pangenome_T2T_chromosome_centromere2.py` | barthel-lab/KaryoScope-archive (public), `workflow/scripts/pangenome_T2T_chromosome_centromere2.py` | `ea5c2fe` | the 24 per-chromosome centromere BEDs of `centromere/inputs/` (upstream sha256 `12053a1555f030599a3b160a27d2865ee190534a60ab0c70b724d969d047d5c7`; vendored copy with header `e3983b0f71872c2633acc4b6311953337feee09196f5dcdc8a2979e5550df3e0`) |
 

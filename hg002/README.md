@@ -49,41 +49,50 @@ were used.
    `chromosome`, `region`, and `subtelomeric`. These are the same April files as the Fig. 2
    inputs, in `$KS_PROJECTS/KaryoScope/results/_archive_40thread/HG002/hap{1,2}/`.
 2. Scaffold and bin, with `bin_features.py`, `scaffold_stats.py`, and `scaffold_features_cli.py`
-   from `workflow/scripts/` at `7c976e04` (Python standard library only; this `bin_features.py`
-   is not the `4434885` copy in `../vendored/KaryoScope-archive/`), `seqtk` 1.5, and the
-   database's `hierarchy.tsv` (`$DB`):
+   from `workflow/scripts/` at `7c976e04`, vendored in
+   `../vendored/KaryoScope-archive/7c976e04/` (Python standard library only; this
+   `bin_features.py` is not the `4434885` copy in `../vendored/KaryoScope-archive/`; the
+   differences are in `../vendored/KaryoScope-archive/7c976e04/PROVENANCE.md`), `seqtk` 1.5,
+   `bgzip`, and the database's `hierarchy.tsv` (`$DB`). `$REPO` is this repository's checkout. Python 3.12 or later is needed
+   (`scaffold_features_cli.py` does not parse under 3.11): `../environment/figures.yml` has
+   Python 3.12.13 and `bgzip`, not `seqtk`; `finals.yml` has Python 3.11.
 
 ```bash
 D=KS_human_CHM13_v2
+S=$REPO/vendored/KaryoScope-archive/7c976e04
 for h in hap1 hap2; do
   seqtk telo HG002.$h.fasta.gz > HG002.$h.telo
   for fs in chromosome region; do
-    python bin_features.py -b 1000000 --hierarchy $DB/hierarchy.tsv --feature-set $fs \
+    python $S/bin_features.py -b 1000000 --hierarchy $DB/hierarchy.tsv --feature-set $fs \
         -i HG002.$h.$D.$fs.presmoothed.features.bed.gz -o - \
       | bgzip -c > HG002.$h.$D.$fs.presmoothed.unscaffolded.binned1000000.specific.features.bed.gz
   done
 done
-python scaffold_stats.py \
+python $S/scaffold_stats.py \
     --chromosome_bed HG002.hap{1,2}.$D.chromosome.presmoothed.unscaffolded.binned1000000.specific.features.bed.gz \
     --region_bed HG002.hap{1,2}.$D.region.presmoothed.unscaffolded.binned1000000.specific.features.bed.gz \
     --telo HG002.hap1.telo HG002.hap2.telo \
     --output HG002.$D.presmoothed.scaffold_stats.tsv --min_scaffold_length 5000000
 for fs in chromosome region repeat gene acrocentric subtelomeric; do
   out=HG002.assembly.$D.$fs.presmoothed.scaffolded.features.bed
-  python scaffold_features_cli.py --stats HG002.$D.presmoothed.scaffold_stats.tsv \
+  python $S/scaffold_features_cli.py --stats HG002.$D.presmoothed.scaffold_stats.tsv \
       --bed HG002.hap{1,2}.$D.$fs.presmoothed.features.bed.gz --output $out
   bgzip -@ 40 $out
   for b in 100 100000 1000000; do
-    python bin_features.py -b $b -i $out.gz -o - \
+    python $S/bin_features.py -b $b -i $out.gz -o - \
       | bgzip -c > HG002.assembly.$D.$fs.presmoothed.scaffolded.binned$b.features.bed.gz
   done
 done
 ```
 
-Checked 2026-11-30 (SLURM) from the April per-haplotype presmoothed BEDs: the two `.telo`
-files, the four unscaffolded 1 Mb BEDs, `scaffold_stats.tsv`, the three scaffolded BEDs, and
-the three binned files the figure reads equal the files on the cluster (decompressed content
-byte for byte; the three binned bgzip files are also byte-identical). "Run" below, with
+Checked 2026-11-30 (SLURM) from the April per-haplotype presmoothed BEDs, with the vendored
+scripts in `figures.yml` (Python 3.12.13, its `bgzip`) and `seqtk` 1.5: the two `.telo` files, the
+four unscaffolded 1 Mb BEDs, `scaffold_stats.tsv`, the three scaffolded BEDs (`chromosome`,
+`region`, `subtelomeric`), and the three binned files the figure reads equal the files on the
+cluster, as decompressed content and as file bytes (bgzip files included). The `4434885`
+`bin_features.py` on the same scaffolded BEDs gives different binned files: 3.0 Mb of the
+`chromosome` 1 Mb file, 1.2 Mb of the `region` 100 kb file, and 0.69 Mb of the `subtelomeric`
+100 bp file (of 6.0 Gb each) are `novel` there and a named feature here. "Run" below, with
 `data/KS_human_CHM13_v2/` holding only these three remade files and the committed window
 file, gives both SVGs byte-identical to the final ones. The annotation step itself was
 checked on hap1 (see `../benchmarks/README.md`).
