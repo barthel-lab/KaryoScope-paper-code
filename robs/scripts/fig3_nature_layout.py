@@ -8,11 +8,16 @@ This script shortens every track to 160 units, closes the rows up, sets the font
 and trims the canvas. Positions along each track are scaled linearly, so every
 annotation keeps its relative position and the zoom wedges still meet the tracks.
 
-    python3 fig3_nature_layout.py IN.svg OUT.svg
+    python3 fig3_nature_layout.py IN.svg OUT.svg [--row-prefix GM03417 GM03786 GM04890]
+
+--row-prefix puts a word (the cell line) before the ISCN notation of each row's rotated label, rows
+top to bottom, on one line. The label keeps its centre, size and font. Without it the output is
+unchanged.
 
 The input must be the 647 x 809 layout (track tops at y = 15, 250, 485). The legend
 (x >= 470) is left where it is.
 """
+import argparse
 import re
 import sys
 
@@ -80,7 +85,20 @@ def do_path(line):
     return line.replace(d, d2)
 
 
-def main(src, dst):
+ROW_LABEL = re.compile(r'(<text [^>]*transform="rotate\(-90 [^"]*\)"[^>]*>)(rob\([^<]*)(</text>)')
+
+
+def prefix_rows(text, words):
+    """Put words[i] before the ISCN label of row i (rows ordered by y)."""
+    labels = sorted(ROW_LABEL.finditer(text), key=lambda m: float(attr(m.group(1), "y")))
+    if len(labels) != len(words):
+        sys.exit(f"--row-prefix: {len(words)} words for {len(labels)} row labels")
+    for m, w in sorted(zip(labels, words), key=lambda p: -p[0].start()):
+        text = text[:m.start()] + m.group(1) + f"{w} " + m.group(2) + m.group(3) + text[m.end():]
+    return text
+
+
+def main(src, dst, row_prefix=None):
     out = []
     for line in open(src):
         if line.lstrip().startswith("<rect"):
@@ -97,8 +115,16 @@ def main(src, dst):
                         f'height="{NEW_HEIGHT}" viewBox="0 -4 647 {NEW_HEIGHT}"')
     text = text.replace('<rect x="0" y="-4" width="647" height="809" fill="white" />',
                         f'<rect x="0" y="-4" width="647" height="{NEW_HEIGHT}" fill="white" />')
+    if row_prefix:
+        text = prefix_rows(text, row_prefix)
     open(dst, "w").write(text)
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("src")
+    ap.add_argument("dst")
+    ap.add_argument("--row-prefix", nargs="+", metavar="WORD",
+                    help="a word before each row's ISCN label, rows top to bottom (e.g. the cell lines)")
+    a = ap.parse_args()
+    main(a.src, a.dst, a.row_prefix)
