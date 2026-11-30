@@ -381,7 +381,7 @@ def _read_scaffold_window(path, scaffold, focus_start, focus_end):
         raise FileNotFoundError(
             f"per-base BED not found: {path}\n"
             "Fig. S5 reads the per-base presmoothed.scaffolded BEDs, not the "
-            "binned100 copies. Stage them first (see run_stage_inputs.sh)."
+            "binned100 copies. Stage them first: scripts/stage_inputs.sh (README, step 2)."
         )
     prog = '$1==s && $3>a && $2<b'
     p1 = subprocess.Popen(["zcat", str(path)], stdout=subprocess.PIPE)
@@ -1113,8 +1113,19 @@ def main():
                 )
                 if os.path.exists(bed_path):
                     break
+            else:
+                # without a binned BED the track would be drawn blank at exit 0
+                raise FileNotFoundError(
+                    f"no binned BED for {assembly_name} {fs} in {bed_dir} "
+                    "(binned100/100000/1000000.features.bed.gz). Stage the inputs "
+                    "first: scripts/stage_inputs.sh (README, step 2).")
             raw_features = load_bed_features(bed_path, rob["scaffold"],
                                              focus_start, focus_end)
+            if not raw_features:
+                raise RuntimeError(
+                    f"no rows for scaffold {rob['scaffold']!r} in {focus_start}-{focus_end} "
+                    f"of {bed_path}; the track would be drawn blank. Check that the "
+                    "scaffold name matches the scaffolded frame.")
             if try_bin < bin_size:
                 features_by_track[fs] = bin_features(raw_features, focus_start,
                                                      focus_end, bin_size)

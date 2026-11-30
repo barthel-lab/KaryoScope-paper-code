@@ -13,6 +13,7 @@ PR sets Extended Data Fig. 7 at the Nature size (183 mm wide, 5-7 pt text, and
 | `scripts/chm13_kmer_lollipop.py` | Extended Data Fig. 7 e (positions of those k-mers in T2T-CHM13, in CHM13 coordinates) |
 | `scripts/figure5_assemble.py` | composes Extended Data Fig. 7 from the panels |
 | `scripts/annotate_scaffold_v110.py` | step 2 a: KaryoScope v1.1.0 annotate and scaffold, presmoothed (new here) |
+| `scripts/stage_inputs.sh` | step 2 b-d for one assembly: per-base BEDs, bins, BGZF chromosome copy (new here) |
 | `scripts/check_data.sh` | lists missing input BEDs |
 | `requirements.txt` | the original pinned versions (use `environment/figures.yml` instead) |
 
@@ -34,7 +35,10 @@ Changes from `1188850`:
   instead of the cluster sync script, which is not copied.
 - Comments in `breakpoint_density_stacked.py` and `figure5_assemble.py` no
   longer quote per-sample bin counts or display-window widths.
-- `scripts/annotate_scaffold_v110.py` is new (step 2 a).
+- `scripts/annotate_scaffold_v110.py` is new (step 2 a); `scripts/stage_inputs.sh` is new (step 2 b-d).
+- `check_data.sh` also checks the per-base BEDs and the BGZF chromosome BED with its index.
+- `breakpoint_density_stacked.py` stops with an error when a binned BED is missing or has no rows on the
+  fusion scaffold (it drew a blank track before).
 - `conf/robs.yaml` is replaced by the template, and `scripts/FIGURE5_REPRODUCE.md`
   is not copied (both contain per-sample coordinates). The steps are below.
 
@@ -116,6 +120,22 @@ zcat data/robs/<asm>.KS_human_CHM13.chromosome.presmoothed.scaffolded.bed.gz | b
     > data/robs/<asm>.KS_human_CHM13.chromosome.presmoothed.scaffolded.features.bed.gz
 tabix -p bed data/robs/<asm>.KS_human_CHM13.chromosome.presmoothed.scaffolded.features.bed.gz
 ```
+
+`scripts/stage_inputs.sh` does b-d for one assembly in one command, from a directory
+holding its per-assembly per-base BEDs (the output of b, or an existing combined
+annotation directory, with or without `.features` in the names):
+
+```bash
+scripts/stage_inputs.sh -a <asm> -i <dir with the per-base BEDs> -t 8 [--scaffold <scaffold>] [--link]
+```
+
+It writes the per-base BEDs, the 100 bp, 100 kb, and 1 Mb bins (`karyoscope bin`,
+no `--db`), the BGZF chromosome copy with its tabix index, and the centromere BED
+when the directory has one. `--scaffold` (repeatable) bins only the fusion
+scaffold from step 3, which gives the same bins for it; without it every scaffold
+is binned. `--link` symlinks the per-base BEDs instead of copying them.
+`breakpoint_density_stacked.py` stops with an error when a binned BED is missing
+or has no rows on the fusion scaffold, instead of drawing a blank track.
 
 `scripts/check_data.sh` lists anything still missing.
 
