@@ -16,7 +16,8 @@ result tables, but no sequence data.
    use v1.1.0 and v2.3.0 (see [Versions](#versions)).
 2. **Create the conda environment** for the analysis you want to run, from
    `environment/` (one file per analysis: `figures.yml`, `centromere.yml`,
-   `d4z4.yml`, and `benchmarks-r.yml`).
+   `d4z4.yml`, and `benchmarks-r.yml`; `finals.yml` is the environment that
+   drew the Nature final figures, see `environment/README.md`).
 3. **Get the input data.** The inputs are public (T2T-CHM13v2.0, HG002 v1.1,
    HPRC Release 2, and its QC calls), except the three Robertsonian
    translocation cell-line assemblies, which are controlled-access (see

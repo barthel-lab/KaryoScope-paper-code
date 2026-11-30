@@ -94,10 +94,16 @@ first. Panel a is scaled so its smallest text prints at 5.05 pt (141 x 57 mm), a
 its row labels FISH and KaryoScope are set again in Arial Bold at 7 pt. Panel
 letters are 8 pt bold lowercase Arial.
 
-The script needs PyMuPDF and cairosvg (`environment/d4z4.yml` has cairosvg; add
-PyMuPDF with `pip install pymupdf==1.26.5`).
+`compose_fig1.py` and `check_fig1.py` need PyMuPDF, which `figures.yml` does not
+have. Run them in `../environment/finals.yml` (PyMuPDF 1.26.5, cairosvg 2.9.1, Arial
+from `mscorefonts`): the final Fig. 1 was drawn there, and every step of this section
+and of "Run" above reproduces it in that environment (PNG and SVGs byte for byte, PDF
+except its random trailer `/ID`). `d4z4.yml` has PyMuPDF 1.28.2 and also runs both
+scripts, but there the text of the composed PDF moves by less than 0.01 pt. See
+`../environment/README.md` ("Arial") for the font setup.
 
 ```bash
+conda activate ks-paper-finals; export PYTHONNOUSERSITE=1
 # fontconfig must return Arial for "sans-serif" (cairosvg converts the SVG text)
 python scripts/draw_fig1_trees.py --featuresets region --label-pt 5.8 --width-mm 72 \
     --no-header --axis-title "Number of *k*-mers" --axis-title-pt 5.8 \
@@ -105,7 +111,7 @@ python scripts/draw_fig1_trees.py --featuresets region --label-pt 5.8 --width-mm
 python scripts/compose_fig1.py \
     --ai /path/to/KaryoScope-paper/figures/fig1/HG002_figure_v2_v1cen_grid.ai \
     --panel-b results/assembly_figure/HG002_fig1b_two_rows.svg \
-    --arial-bold /path/to/arialbd.ttf --compact-a --tree results/fig1_trees/tree_region.svg \
+    --arial-bold $CONDA_PREFIX/fonts/arialbd.ttf --compact-a --tree results/fig1_trees/tree_region.svg \
     --out results/Fig1
 python scripts/check_fig1.py results/Fig1.pdf --no-header --axis-title "Number of *k*-mers" \
     --display-names --no-multigroup
