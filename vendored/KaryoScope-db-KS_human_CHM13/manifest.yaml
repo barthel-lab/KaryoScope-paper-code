@@ -1,0 +1,33 @@
+id: KS_human_CHM13
+version: "1.0.0"
+karyoscope_min_version: "1.0.0"
+
+index:
+  type: kmc
+  basename: index/features
+
+hierarchy: hierarchy.tsv
+features: features.tsv
+colors: colors.tsv
+
+kmer:
+  size: 31
+  type: fixed
+  max_size: 31
+
+feature_sets:
+  - chromosome
+  - haplotype
+  - region
+  - subtelomeric
+  - acrocentric
+  - repeat
+  - gene
+
+roles:
+  chromosome_assignment: chromosome
+  region_assignment: region
+  centromere_detection: region
+
+smoothing:
+  recommended_window_bp: 1000
