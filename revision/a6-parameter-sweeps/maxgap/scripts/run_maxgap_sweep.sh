@@ -26,6 +26,11 @@
 : "${KS_REFERENCES:?set KS_REFERENCES (see the repository README, Paths)}"
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../../.." && pwd)
 set -uo pipefail
 export PATH=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin:$PATH
 W=${KS_WORK}/a4_smoothing
@@ -52,7 +57,7 @@ rc=$?; echo "smooth_rc=$rc  wall=$(grep 'Elapsed (wall' $RES/smooth_g${G}.log | 
 echo "  smoothed bytes: $(stat -c%s "$OUTBED")"
 
 echo "[$(date +%T)] concordance vs RepeatMasker truth"
-bash ${KS_WORK}/ks_concord.sh \
+bash "$PAPER_CODE/revision/concordance/ks_concord.sh" \
   --truth $W/HG002.hap1.RepeatMasker.renamed.bed \
   --pre  "$PRE" \
   --post "$OUTBED" \

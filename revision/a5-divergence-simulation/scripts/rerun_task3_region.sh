@@ -9,12 +9,17 @@
 #SBATCH --output=a5_t3_region_%j.log
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 set -uo pipefail
 export PATH=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin:$PATH
 D=${KS_WORK}/a5_divergence/sub_sub0.01_ind0_seed42
 RES=$D/results
 ROOT=${KS_SOFTWARE}/github/barthel/KaryoScope/resources/registry
-bash ${KS_WORK}/ks_concord.sh \
+bash "$PAPER_CODE/revision/concordance/ks_concord.sh" \
   --truth "$D/mut.region.projected.bed" \
   --pre  "$(ls $D/annot/*.region.presmoothed.bed | head -1)" \
   --post "$(ls $D/annot/*.region.smoothed.bed | head -1)" \

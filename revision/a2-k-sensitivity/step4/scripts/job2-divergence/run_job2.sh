@@ -25,12 +25,17 @@
 : "${KS_REFERENCES:?set KS_REFERENCES (see the repository README, Paths)}"
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../../../.." && pwd)
 set -uo pipefail
 W=${KS_WORK}/a2_step4/job2_divergence
 A5=${KS_WORK}/a5_divergence
 ARCH=${KS_SOFTWARE}/github/barthel/KaryoScope-archive
 # pipeline scripts: the copies vendored in this repository
-ARCH_SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../vendored/KaryoScope-archive/workflow/scripts" && pwd)
+ARCH_SCRIPTS=$PAPER_CODE/vendored/KaryoScope-archive/workflow/scripts
 KSBIN=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin
 KS=$KSBIN/karyoscope
 export KARYOSCOPE_HKS=${KS_SOFTWARE}/github/barthel/HKS/target/release/hks
@@ -64,7 +69,7 @@ PROV=$RES/provenance.txt
 # ---- 1. regenerate the mutated genome and verify it is the A5 one
 if [ ! -s "$D/mut.fa" ] || [ ! -s "$D/mut.fa.fai" ]; then
   echo "[$(date +%T)] mutate (seed $SEED)" | tee -a "$PROV"
-  /usr/bin/time -v python3 ${KS_WORK}/mutate_fasta.py \
+  /usr/bin/time -v python3 "$PAPER_CODE/revision/a5-divergence-simulation/scripts/mutate_fasta.py" \
       -i "$REF" -o "$D/mut" --sub-rate "$SUB" --indel-rate "$IND" --seed "$SEED" \
       --bed repeat="$TRUTH_REPEAT" --bed region="$TRUTH_REGION" > "$RES/mutate.log" 2> "$RES/time_mutate.txt"
   echo "mutate_rc: $?" | tee -a "$PROV"
@@ -99,7 +104,7 @@ for K in 21 31 51; do
           --fai "$D/mut.fa.fai" --gaps "$D/mut.n_regions.bed" --kmer-size "$K" --out "$RES/${SET}_k${K}")
     [ "$SET" = repeat ] && ARGS+=(--merge "$MERGE_REPEAT")
     echo "[$(date +%T)] concordance $SET k=$K" | tee -a "$PROV"
-    bash ${KS_WORK}/ks_concord.sh "${ARGS[@]}" >> "$RES/concord_${SET}_k${K}.log" 2>&1
+    bash "$PAPER_CODE/revision/concordance/ks_concord.sh" "${ARGS[@]}" >> "$RES/concord_${SET}_k${K}.log" 2>&1
     echo "  $SET k=$K rc=$?" | tee -a "$PROV"
     [ -s "$RES/${SET}_k${K}.summary.tsv" ] && { echo "--- $SET k=$K ---"; cat "$RES/${SET}_k${K}.summary.tsv"; } | tee -a "$PROV"
     [ -s "$RES/${SET}_k${K}.summary.tsv" ] || OK_ALL=0

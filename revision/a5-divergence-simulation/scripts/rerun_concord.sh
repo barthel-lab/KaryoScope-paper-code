@@ -10,6 +10,11 @@
 #SBATCH --array=1-2
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 set -uo pipefail
 export PATH=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin:$PATH
 ROOT=${KS_SOFTWARE}/github/barthel/KaryoScope/resources/registry
@@ -27,7 +32,7 @@ ARGS=(--truth "$D/mut.${SET}.projected.bed"
       --feature-set "$SET" --fai "$D/mut.fa.fai" --gaps "$D/mut.n_regions.bed"
       --kmer-size 31 --out "$RES/${SET}")
 [ "$SET" = repeat ] && ARGS+=(--merge "$MERGE")
-bash ${KS_WORK}/ks_concord.sh "${ARGS[@]}"
+bash "$PAPER_CODE/revision/concordance/ks_concord.sh" "${ARGS[@]}"
 echo "rc=$?"
 [ -s "$RES/repeat.summary.tsv" ] && [ -s "$RES/region.summary.tsv" ] \
   && { echo "both sets now present -> freeing intermediates"; rm -f $D/annot/*.bed $D/mut.fa; } \

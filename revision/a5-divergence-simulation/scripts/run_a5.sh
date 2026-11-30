@@ -26,12 +26,17 @@
 : "${KS_REFERENCES:?set KS_REFERENCES (see the repository README, Paths)}"
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 set -uo pipefail
 
 W=${KS_WORK}/a5_divergence
 ARCH=${KS_SOFTWARE}/github/barthel/KaryoScope-archive
 # pipeline scripts: the copies vendored in this repository
-ARCH_SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../vendored/KaryoScope-archive/workflow/scripts" && pwd)
+ARCH_SCRIPTS=$PAPER_CODE/vendored/KaryoScope-archive/workflow/scripts
 KSBIN=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin
 KS=$KSBIN/karyoscope
 export KARYOSCOPE_HKS=${KS_SOFTWARE}/github/barthel/HKS/target/release/hks
@@ -84,7 +89,7 @@ PROV=$RES/provenance.txt
 
 # ---- 1. mutate (+ project truth into mutated coordinates)
 echo "[$(date +%T)] mutate"
-/usr/bin/time -v python3 ${KS_WORK}/mutate_fasta.py \
+/usr/bin/time -v python3 "$PAPER_CODE/revision/a5-divergence-simulation/scripts/mutate_fasta.py" \
     -i "$REF" -o "$D/mut" --sub-rate "$SUB" --indel-rate "$IND" --seed "$SEED" \
     --bed repeat="$TRUTH_REPEAT" --bed region="$TRUTH_REGION" \
     > "$RES/mutate.log" 2> "$RES/time_mutate.txt"
@@ -119,7 +124,7 @@ for SET in repeat region; do
         --kmer-size 31 --out "$RES/${SET}")
   [ "$SET" = repeat ] && ARGS+=(--merge "$MERGE_REPEAT")
   echo "[$(date +%T)] concordance: $SET"
-  bash ${KS_WORK}/ks_concord.sh "${ARGS[@]}" >> "$RES/concord_${SET}.log" 2>&1
+  bash "$PAPER_CODE/revision/concordance/ks_concord.sh" "${ARGS[@]}" >> "$RES/concord_${SET}.log" 2>&1
   echo "  $SET rc=$?" | tee -a "$PROV"
   [ -s "$RES/${SET}.summary.tsv" ] && { echo "--- $SET ---"; cat "$RES/${SET}.summary.tsv"; } | tee -a "$PROV"
 done
