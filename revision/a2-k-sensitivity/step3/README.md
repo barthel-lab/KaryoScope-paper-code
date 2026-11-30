@@ -26,11 +26,8 @@ identical, field for field, to the published table for all three samples. The
 *k* = 11, 21, 41, 51, and 61 rows are from the original 2026-08 runs, and those
 databases were not retained. They were built on 2026-08-03 with `karyoscope
 build` at KaryoScope `9ccba0b` and hks `c5fecf8` (see `PROVENANCE.md` at the repository root), from the six CHM13 v2 feature-set BEDs and priority files with a
-fixed *k* per database. The spec generator used then was not kept. The public
-recipe for the shipped database, KaryoScope `docs/recipes/human-chm13v2.md`
-(`kmer: s: 31`), specifies the same feature sets. Setting `s` to 11, 21, 41, 51,
-or 61 gives the other databases. A database built that way has not been
-compared with the originals.
+fixed *k* per database. The spec generator used then is
+`../build-specs/make_spec.sh` (recovered; see `../README.md`, "Database build specs").
 
 ## Reproduction path
 
@@ -57,8 +54,8 @@ ROB configuration, the *k* = 31 rows above are reproduced.
 - The shipped databases `HKS_human_CHM13_v2`, `HKS_human_CHM13_cytoband`, and
   `KS_human_CHM13` (v1) in the KaryoScope database registry, and the six
   *k*-length databases of Step 2 under
-  `$KS_WORK/ks_build_sources/chm13v2_ksweep/db` (see `PROVENANCE.md` at the
-  repository root).
+  `$KS_WORK/ks_build_sources/chm13v2_ksweep/db`, built with
+  `../build-specs/build_ksweep.sh` (see `../README.md`, "Database build specs").
 - The KaryoScope-ISCN analysis modules vendored in this repository
   (`../../../vendored/KaryoScope-ISCN/src`, commit `5507369`), via
   `$KS_ISCN_SRC`. The `analyze` scripts as run (steps 1, 1b, and 2) also need the
