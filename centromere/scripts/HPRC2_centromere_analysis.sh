@@ -62,7 +62,8 @@ SCRIPTS_DIR="${ANALYSIS_DIR}/scripts"
 
 # Data inputs (adjust for your cluster filesystem)
 KARYOSCOPE_DIR="${KARYOSCOPE_DIR:-<set KARYOSCOPE_DIR or PER_CHR_BED_DIR, QC_TSV and COLORS_DIR>}"
-PER_CHR_BED_DIR="${PER_CHR_BED_DIR:-${KARYOSCOPE_DIR}/local_data/centromere_region_beds}"
+# The 24 per-chromosome BEDs are committed (gzipped) in ../inputs/.
+PER_CHR_BED_DIR="${PER_CHR_BED_DIR:-${ANALYSIS_DIR}/inputs}"
 QC_TSV="${QC_TSV:-${KARYOSCOPE_DIR}/local_data/aggregate_qc_v4.manual_curation.tsv}"
 COLORS_DIR="${COLORS_DIR:-${KARYOSCOPE_DIR}/resources/databases/KS_human_CHM13}"
 
@@ -77,14 +78,39 @@ mkdir -p "${OUT_DIR}" "${ANALYSIS_DIR}/logs"
 
 # ---- Pre-flight checks ------------------------------------------------------
 required_chroms=( $(seq 1 22) X Y )
+# The BEDs may be plain or gzipped (.bed.gz, as committed in ../inputs/); gzipped ones are
+# decompressed into a temporary directory, because step 1 reads plain files.
+BED_TMP=""
 for c in "${required_chroms[@]}"; do
     f="${PER_CHR_BED_DIR}/pangenome.chr${c}.centromere.KS_human_CHM13.presmoothed.region.bed"
-    [[ -f "$f" ]] || { echo "ERROR: missing input bed: $f" >&2; exit 2; }
+    if [[ ! -f "$f" && -f "$f.gz" ]]; then
+        [[ -n "$BED_TMP" ]] || BED_TMP="$(mktemp -d -t HPRC2_beds.XXXXXX)"
+        gzip -dc "$f.gz" > "${BED_TMP}/$(basename "$f")"
+    elif [[ ! -f "$f" ]]; then
+        echo "ERROR: missing input bed: $f[.gz]" >&2; exit 2
+    fi
 done
+if [[ -n "$BED_TMP" ]]; then
+    for c in "${required_chroms[@]}"; do
+        f="pangenome.chr${c}.centromere.KS_human_CHM13.presmoothed.region.bed"
+        [[ -f "${BED_TMP}/$f" ]] || ln -s "$(realpath "${PER_CHR_BED_DIR}/$f")" "${BED_TMP}/$f"
+    done
+    PER_CHR_BED_DIR="$BED_TMP"
+fi
 [[ -f "$QC_TSV"           ]] || { echo "ERROR: missing QC TSV: $QC_TSV"   >&2; exit 2; }
 [[ -d "$COLORS_DIR"       ]] || { echo "ERROR: missing colors dir: $COLORS_DIR" >&2; exit 2; }
+# KS_allchr_dendrogram.py reads <COLORS_DIR>/<basename>.region.colors.txt (KaryoScope v1 layout) and,
+# when it is absent, only warns and draws every satellite block grey. A v2 registry directory has no such file.
+COLORS_FILE="${COLORS_DIR}/$(basename "$COLORS_DIR").region.colors.txt"
+[[ -f "$COLORS_FILE"      ]] || { echo "ERROR: missing colors file: $COLORS_FILE (use \$KS_RESOURCES/databases/KS_human_CHM13)" >&2; exit 2; }
 command -v Rscript  >/dev/null || { echo "ERROR: Rscript not on PATH"     >&2; exit 2; }
 command -v python3  >/dev/null || { echo "ERROR: python3 not on PATH"     >&2; exit 2; }
+
+# Steps 1 and 2 run in other directories, so make the inputs absolute paths.
+PER_CHR_BED_DIR="$(realpath "$PER_CHR_BED_DIR")"
+QC_TSV="$(realpath "$QC_TSV")"
+COLORS_DIR="$(realpath "$COLORS_DIR")"
+OUT_DIR="$(realpath "$OUT_DIR")"
 
 # ---- Banner -----------------------------------------------------------------
 echo "=========================================================================="
@@ -121,6 +147,7 @@ mkdir -p "${CONCAT_TMP}/run"
 )
 trap - EXIT
 rm -rf "${CONCAT_TMP}"
+if [[ -n "$BED_TMP" ]]; then rm -rf "$BED_TMP"; fi
 echo "    -> ${ALLCHR_BED}  ($(wc -l < "$ALLCHR_BED") rows)"
 
 # ---- Step 2: NucFlag QC filter -> pass.bed ----------------------------------
@@ -137,7 +164,11 @@ PASS_BED="${OUT_DIR}/pangenome.ALLchr.centromere.KS_human_CHM13.presmoothed.regi
         centromere \
         Err=0 COLLAPSE=0 COLLAPSE_VAR=0
 )
-echo "    -> ${PASS_BED}  ($(wc -l < "$PASS_BED") rows)"
+n_pass=$(cut -f1,5 "$PASS_BED" | sort -u | wc -l)
+echo "    -> ${PASS_BED}  ($(wc -l < "$PASS_BED") rows, ${n_pass} contigs; the published run has 4650)"
+# QCfilter_apply.R joins BED and QC contig names as plain strings, so a naming mismatch gives an
+# empty pass.bed at exit 0.
+(( n_pass > 0 )) || { echo "ERROR: no contig passed QC; check that the BED and QC_TSV contig names match" >&2; exit 3; }
 
 # ---- Step 3: Per-chromosome clustering --------------------------------------
 echo
