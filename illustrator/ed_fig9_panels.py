@@ -40,6 +40,21 @@ def spans(page):
                     yield s
 
 
+def text_within(src, clip):
+    """A one-page copy of src (a document, as it stands in memory) whose text outside clip is removed;
+    graphics and images are kept. show_pdf_page(..., clip=clip) only hides what lies outside the clip,
+    so without this the text outside it would stay in the output PDF, invisible but extractable."""
+    doc = fitz.open("pdf", src.tobytes())
+    page = doc[0]
+    big = fitz.Rect(-1e5, -1e5, 1e5, 1e5)
+    for r in (fitz.Rect(big.x0, big.y0, big.x1, clip.y0), fitz.Rect(big.x0, clip.y1, big.x1, big.y1),
+              fitz.Rect(big.x0, clip.y0, clip.x0, clip.y1), fitz.Rect(clip.x1, clip.y0, big.x1, clip.y1)):
+        page.add_redact_annot(r)
+    page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+                          text=fitz.PDF_REDACT_TEXT_REMOVE)
+    return doc
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pdf", help="ED Fig. 9 as written by nature_ai_export.py")
@@ -78,7 +93,8 @@ def main():
 
     out = fitz.open()
     pg = out.new_page(width=W, height=H)
-    pg.show_pdf_page(fitz.Rect(0, 0, W, ysplit), src, 0, clip=fitz.Rect(0, 0, W, ysplit))
+    top = fitz.Rect(0, 0, W, ysplit)
+    pg.show_pdf_page(top, text_within(src, top), 0, clip=top)
     dx_right = l0 - r0                         # chr12 / chr19 block to the left edge
     dx_left = r1 - l1                          # parents block to the right edge
     # The parents block is copied in two pieces that leave out the old letter c (the strip to its
@@ -87,7 +103,7 @@ def main():
              fitz.Rect(c.x1 + 1, ysplit, mid, H),          # parents, right of the old letter
              fitz.Rect(0, c.y1 + 1, c.x1 + 1, H)]          # parents, below the old letter
     for clip, dx in zip(clips, (dx_right, dx_left, dx_left)):
-        pg.show_pdf_page(clip + (dx, 0, dx, 0), src, 0, clip=clip)
+        pg.show_pdf_page(clip + (dx, 0, dx, 0), text_within(src, clip), 0, clip=clip)
 
     x = letters["c"]["origin"][0]
     for ch, px, py in (("c", x, base), ("d", x, base + rows[1] - rows[0]), ("e", x + dx_left - 1, base)):

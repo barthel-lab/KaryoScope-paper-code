@@ -24,6 +24,21 @@ from PIL import Image
 PPI = 300
 
 
+def text_within(src, clip):
+    """A one-page copy of src (a document, as it stands in memory) whose text outside clip is removed;
+    graphics and images are kept. show_pdf_page(..., clip=clip) only hides what lies outside the clip,
+    so without this the text outside it would stay in the output PDF, invisible but extractable."""
+    doc = fitz.open("pdf", src.tobytes())
+    page = doc[0]
+    big = fitz.Rect(-1e5, -1e5, 1e5, 1e5)
+    for r in (fitz.Rect(big.x0, big.y0, big.x1, clip.y0), fitz.Rect(big.x0, clip.y1, big.x1, big.y1),
+              fitz.Rect(big.x0, clip.y0, clip.x0, clip.y1), fitz.Rect(clip.x1, clip.y0, big.x1, clip.y1)):
+        page.add_redact_annot(r)
+    page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+                          text=fitz.PDF_REDACT_TEXT_REMOVE)
+    return doc
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("pdf")
@@ -59,7 +74,7 @@ def main():
     pg = out.new_page(width=W, height=cut)
     # two pieces that leave out the letter a: the strip to its right, and the strip below it
     for clip in (fitz.Rect(la.x1 + 1, 0, W, cut), fitz.Rect(0, la.y1 + 1, la.x1 + 1, cut)):
-        pg.show_pdf_page(clip, src, 0, clip=clip)
+        pg.show_pdf_page(clip, text_within(src, clip), 0, clip=clip)
     o = Path(a.out)
     out.save(str(o.with_suffix(".pdf")), garbage=3, deflate=True)
     pix = pg.get_pixmap(matrix=fitz.Matrix(PPI / 72, PPI / 72), colorspace=fitz.csRGB, alpha=False)
