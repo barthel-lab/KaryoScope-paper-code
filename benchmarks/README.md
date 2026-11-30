@@ -33,14 +33,16 @@ then a cold run and a warm run. We report the warm runs, with n = 3 per cell.
   draws the figure (`environment/figures.yml`) as `<file>.svg`, `.pdf` and `.png`.
   It needs Arial visible to matplotlib, which finds fonts through `fc-list`;
   without it the text falls back to DejaVu Sans with only a log message. The summary it writes equals
-  `figS6_summary.tsv`, and the SVG has the same 116 shapes and 60 texts as
+  `figS6_summary.tsv`, and the SVG has the same elements as
   `figures/fig3/repeat_speedup_icelake.svg` at KaryoScope-paper `605aa7f`, the
-  submitted Extended Data Fig. 6.
+  submitted Extended Data Fig. 6: 113 `path`, 3 `rect`, 180 `use`, and 60 `text` elements.
   With Arial, the SVG equals that file apart from matplotlib's random element ids,
   and the PDF rasterises to the same pixels as
   `figures/fig3/repeat_speedup_icelake.pdf`. The submitted TIFF is that PDF
-  rasterised at 300 ppi (2162 x 1654 px, RGB); the script that did it
-  (`pdf_to_tiff.py`, from the round-1 Nature export) is not in this repository.
+  rasterised at 300 ppi (2162 x 1654 px, RGB, LZW) by `pdf_to_tiff.py` (PyMuPDF; the
+  round-1 Nature export script, recovered; run it in `environment/d4z4.yml`, which has PyMuPDF):
+  `python figS6/pdf_to_tiff.py <file>.pdf ED_Fig6.tif --letters a,b,c` gives the submitted
+  `ED_Fig6.tif` with 0 differing pixels.
 - `STATUS.md` and `HANDOFF-*.md` are the job notes written at the time.
 
 ## Fig. 2 and Extended Data Fig. 5
