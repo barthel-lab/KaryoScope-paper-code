@@ -11,8 +11,9 @@
 # Panel D: CenSat confusion matrix
 #
 # Nature version (Extended Data Fig. 5) of KaryoScope-archive
-# workflow/scripts/supplementary_CHM13_benchmarking_old.R, the version that drew the published
-# figure, with the cluster's Nature size constants and the Quartz PDF device.
+# workflow/scripts/supplementary_CHM13_benchmarking.R (with the tandem_repeat category), with
+# Nature styling and the Quartz PDF device. The first-submission figure was drawn by
+# supplementary_CHM13_benchmarking_old.R.
 # ===========================================================================
 
 suppressPackageStartupMessages({
@@ -154,6 +155,23 @@ read_contrast <- function(filepath) {
 
 rm_data <- read_contrast(opt[["rm"]])
 cs_data <- read_contrast(opt[["cs"]])
+
+# Stop on labels the hard-coded axis orders do not list: such rows are
+# otherwise dropped from the bars and matrices without a warning (e.g. contrast
+# tables made with another database vocabulary).
+check_labels <- function(df, truth_ok, pred_ok, what) {
+  bad_t <- setdiff(unique(df$truth), truth_ok)
+  bad_p <- setdiff(unique(df$prediction), pred_ok)
+  if (length(bad_t) || length(bad_p)) {
+    stop(sprintf("%s: labels not in the plotting order (truth: %s; prediction: %s)",
+                 what, paste(bad_t, collapse = ", "), paste(bad_p, collapse = ", ")))
+  }
+}
+check_labels(rm_data, RM_TRUTH_ORDER, RM_PREDICTION_ORDER, "RepeatMasker")
+check_labels(cs_data, CENSAT_LEAF_ORDER, CENSAT_PREDICTION_ORDER, "CenSat")
+if (!"Arial" %in% systemfonts::system_fonts()$family) {
+  stop("Arial is not installed (or not visible to fontconfig); the PDF would silently use another font")
+}
 
 message(sprintf("  RepeatMasker: %s rows, %.1f Gb",
                 format(nrow(rm_data), big.mark = ","), sum(rm_data$bp) / 1e9))
