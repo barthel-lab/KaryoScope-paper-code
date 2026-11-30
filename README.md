@@ -55,7 +55,7 @@ Supplementary.
 
 ¹ The figures composed in Illustrator were exported to the journal format with
 `illustrator/nature_ai_export.py`. The options used for each figure are listed
-in `illustrator/README.md`. The `.ai` files are not in this repository.
+in `illustrator/README.md`. The `.ai` files are in `illustrator/sources/`.
 ² See [Controlled-access data](#controlled-access-data) and `robs/README.md`.
 ³ Two D4Z4 inputs (the HMM repeat counts and the pLAM BLAST table) are not
 public. See `d4z4/README.md`.
