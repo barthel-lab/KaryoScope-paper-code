@@ -34,7 +34,10 @@ python3 nature_ai_export.py FIGURE.ai OUT_PREFIX [flags]
 `--arial` removes all text and sets the same strings again in embedded Arial
 (the Illustrator files carry Helvetica labels, and Nature asks for Arial).
 
-The script requires PyMuPDF and Pillow. The Arial files are read from the macOS
+The script requires PyMuPDF and Pillow. On Linux, run it in `environment/finals.yml` (`ks-paper-finals`,
+PyMuPDF 1.26.5), the environment of the cluster exports: other PyMuPDF versions set the text again at
+positions up to 1.3 pt apart. The exports made on the Mac (Fig. 5, ED Figs. 1, 2, 3 and 9, Supp. Fig. 1)
+used PyMuPDF 1.27.2 with the macOS Arial. The Arial files are read from the macOS
 font folder by default. On other systems, set `ARIAL_DIR` to the folder holding
 `Arial.ttf`, `Arial Bold.ttf`, `Arial Italic.ttf`, and `Arial Bold Italic.ttf`
 (or set `ARIAL`, `ARIAL_BOLD`, `ARIAL_ITALIC`, and `ARIAL_BOLD_ITALIC` one by one).

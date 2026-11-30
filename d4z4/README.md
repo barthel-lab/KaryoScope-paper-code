@@ -91,14 +91,14 @@ HPRC-D4Z4/
 
 ### Data not in git
 
-Only `*.py`, `README.md`, and the pipeline diagram are tracked (see `.gitignore`). To run anything, you need a copy of these from the original project directory (ask Floris):
+Only `*.py`, `README.md`, and the pipeline diagram are tracked (see `.gitignore`). To run anything, link or copy these into this directory. On the TGen cluster the project directory is `/tgen_labs/barthel/projects/HPRC-D4Z4/` (`data/`, `Hailey-notes/`); outside it, ask the authors:
 
 | Path | Contents | Used by |
 |------|----------|---------|
 | `data/pangenome.{chr4,chr10}.subtelo_q.KS_human_CHM13.presmoothed.{region,gene,repeat,subtelomeric}.bed` | KaryoScope annotations of the terminal 500 kb of each CM contig | `analyze_d4z4_arrays.py` |
 | `data/plam/d4z4_seqs.plam.coordinates.array_coords.bed` | BLAST pLAM hits (Hailey Loucks) | `extract_array_coordinates.py` |
 | `Hailey-notes/HPRC_chr4_counts.xlsx` | D4Z4 repeat counts from the HMM, chr4 | `create_d4z4_supp1.py`, `d4z4_qc_sensitivity.py` |
-| `KaryoScope/resources/KS_human_CHM13/KS_human_CHM13.{region,gene,repeat,subtelomeric}.colors.txt` | KaryoScope v1 colour files (`KaryoScope-archive/resources/databases/KS_human_CHM13/`) | `plot_d4z4_arrays.py`, `make_figures.py` |
+| `KaryoScope/resources/KS_human_CHM13/KS_human_CHM13.{region,gene,repeat,subtelomeric}.colors.txt` | KaryoScope v1 colour files: copy them from `../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13/` in this repository | `plot_d4z4_arrays.py`, `make_figures.py` |
 | `aggregate_qc_v4.manual_curation.tsv` | Per-contig QC flag counts (rebuilt in `centromere/qc/`) | `d4z4_qc_sensitivity.py --aggregate` (optional) |
 
 The HMM-Flagger and NucFlag BEDs are public and are downloaded automatically by `d4z4_assembly_qc.py`.
@@ -124,7 +124,7 @@ python d4z4_qc_sensitivity.py
 python export_haplotype_classification.py
 
 # Manuscript figures (Fig. 4, Extended Data Fig. 8, Supplementary Fig. 2), final layout -> results/figures/
-python make_figures.py --config figures_config.yaml --out results/figures/
+python make_figures.py --config figures_config.yaml --out results/figures/ --display-names
 
 # Older panel scripts (individual panels; the published layout was assembled by hand from these)
 python create_d4z4_figure.py && python create_d4z4_supp1.py && python create_d4z4_supp2.py

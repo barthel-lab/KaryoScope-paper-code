@@ -2,9 +2,9 @@
 # -----------------------------------------------------------------------------
 # check_data.sh
 #
-# Verify that data/ contains the expected per-sample KaryoScope BEDs for v1
-# and v2. Checks per-version:
-#   - centromere BED(s)
+# Verify that data/ contains the KaryoScope BEDs that conf/hg002.yaml reads (both analyses read
+# data/KS_human_CHM13_v2/ only):
+#   - the centromere window file (centromeres_v1coords.bed, committed in data/KS_human_CHM13_v2/)
 #   - scaffolded feature BEDs across featuresets × bin sizes
 #
 # Does NOT check database.info.txt files -- those are bundled with the
@@ -18,8 +18,6 @@
 set -u
 
 LOCAL_BASE="$(cd "$(dirname "$0")/.." && pwd)/data"
-# v1 ships 5 scaffolded featuresets (no acrocentric beds); v2 adds acrocentric.
-FEATURESETS_V1=(chromosome region repeat gene subtelomeric)
 FEATURESETS_V2=(chromosome region repeat gene acrocentric subtelomeric)
 BINSIZES=(binned100 binned100000 binned1000000)
 
@@ -49,11 +47,8 @@ check_version() {
         return
     fi
 
-    # centromere coords
-    check_one "$dir/${prefix}.region.presmoothed.scaffolded.centromeres.bed"
-    if [[ "$version" == "KS_human_CHM13_v2" ]]; then
-        check_one "$dir/${prefix}.region.presmoothed.scaffolded.centromeres_v1coords.bed"
-    fi
+    # centromere windows (v1 coordinates on the v2 scaffold names; see README, Centromere windows)
+    check_one "$dir/${prefix}.region.presmoothed.scaffolded.centromeres_v1coords.bed"
 
     # scaffolded feature BEDs across featuresets × bin sizes
     for fs in "${featuresets[@]}"; do
@@ -63,7 +58,6 @@ check_version() {
     done
 }
 
-check_version "KS_human_CHM13_v1" "HG002.assembly.KS_human_CHM13"    "${FEATURESETS_V1[@]}"
 check_version "KS_human_CHM13_v2" "HG002.assembly.KS_human_CHM13_v2" "${FEATURESETS_V2[@]}"
 
 echo
