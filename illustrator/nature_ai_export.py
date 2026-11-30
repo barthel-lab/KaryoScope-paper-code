@@ -210,10 +210,113 @@ def arrange_key(page, spans_, sort_spec, shift_spec, scale):
         sp["bbox"] = (x0 + dx, y0 + dy, x1 + dx, y1 + dy)
 
 
+PATH_OPS = {b"m", b"l", b"c", b"v", b"y", b"h", b"re"}
+PAINT_OPS = {b"S", b"s", b"f", b"F", b"f*", b"B", b"B*", b"b", b"b*", b"n"}
+TOKEN = re.compile(rb"\s+|%[^\r\n]*|<<|>>|<[0-9A-Fa-f\s]*>|[\[\]{}]|/[^\s/\[\]()<>{}%]*|[^\s/\[\]()<>{}%]+")
+
+
+def _tokens(data):
+    """(start, end, token) for a content stream; strings are one token."""
+    i, n = 0, len(data)
+    while i < n:
+        if data[i:i + 1] == b"(":
+            depth, j = 0, i
+            while j < n:
+                c = data[j:j + 1]
+                if c == b"\\":
+                    j += 2
+                    continue
+                depth += c == b"("
+                depth -= c == b")"
+                j += 1
+                if depth == 0:
+                    break
+            yield i, j, data[i:j]
+            i = j
+            continue
+        m = TOKEN.match(data, i)
+        if m is None:
+            raise ValueError(f"content stream: cannot read at byte {i}")
+        tok = m.group()
+        if tok[:1].isspace() or tok[:1] == b"%":
+            i = m.end()
+            continue
+        if tok == b"BI":
+            raise ValueError("content stream: inline image")
+        yield i, m.end(), tok
+        i = m.end()
+
+
+def _zero_area(points):
+    x0, y0 = points[0]
+    far = max(points, key=lambda p: (p[0] - x0) ** 2 + (p[1] - y0) ** 2)
+    dx, dy = far[0] - x0, far[1] - y0
+    size = (dx * dx + dy * dy) ** 0.5
+    return all(abs(dx * (py - y0) - dy * (px - x0)) <= 1e-6 * max(size, 1e-9) ** 2 for px, py in points)
+
+
+def drop_zero_area_fills(doc):
+    """Remove fill-only paths of straight segments whose points are collinear (zero area). The
+    Illustrator files draw most lines twice, once stroked and once as such a fill. A zero-area
+    fill paints nothing in a standard render, but some viewers draw it as a hairline. --tidy-leaders
+    moves the stroked leaders, so their fill copies would be left at the old place, under a renamed
+    label. Returns the number of paths removed."""
+    removed = 0
+    contents = {x for p in doc for x in p.get_contents()}
+    for xref in range(1, doc.xref_length()):
+        try:
+            if not doc.xref_is_stream(xref):
+                continue
+            sub = doc.xref_get_key(xref, "Subtype")[1]
+        except Exception:
+            continue
+        if xref not in contents and sub != "/Form":
+            continue
+        data = doc.xref_stream(xref)
+        if not data:
+            continue
+        cut, operands, start, path, path_start = [], [], None, [], None
+        for a, b, tok in _tokens(data):
+            if tok[:1] in b"+-.0123456789" and re.fullmatch(rb"[-+]?(\d+\.?\d*|\.\d+)", tok):
+                if start is None:
+                    start = a
+                operands.append(float(tok))
+                continue
+            if not re.fullmatch(rb"[A-Za-z'\"*]+", tok):    # names, strings, arrays: operands
+                if start is None:
+                    start = a
+                operands.append(None)
+                continue
+            if tok in PATH_OPS:
+                if path_start is None:
+                    path_start = start if start is not None else a
+                path.append((tok, operands))
+            elif tok in PAINT_OPS:
+                if (tok in (b"f", b"F", b"f*") and path
+                        and all(op in (b"m", b"l", b"h") for op, _ in path)
+                        and all(len(v) == (0 if op == b"h" else 2) and None not in v for op, v in path)):
+                    pts = [tuple(v) for op, v in path if op != b"h"]
+                    if len(pts) >= 2 and _zero_area(pts):
+                        cut.append((path_start, b))
+                path, path_start = [], None
+            operands, start = [], None
+        if cut:
+            out, last = [], 0
+            for a, b in cut:
+                out += [data[last:a], b" "]
+                last = b
+            out.append(data[last:])
+            doc.update_stream(xref, b"".join(out))
+            removed += len(cut)
+    return removed
+
+
 def tidy_leaders(page, spans_, faces):
     """--tidy-leaders: in the hierarchy trees, start every dotted leader the same distance after its
     label (the generator placed them by an estimated text width, and renamed labels differ in length).
-    Where a label would reach its bar, the bars and counts of that tree column move right together."""
+    Where a label would reach its bar, the bars and counts of that tree column move right together.
+    The zero-area fill copies of the line art are removed first (drop_zero_area_fills)."""
+    hairlines = drop_zero_area_fills(page.parent)
     drawings = page.get_drawings()
     leaders = [d for d in drawings if d.get("dashes") and not d["dashes"].startswith("[]")
                and len(d["items"]) == 1 and d["items"][0][0] == "l" and d["rect"].height < 0.5
@@ -266,7 +369,7 @@ def tidy_leaders(page, spans_, faces):
             y = d["rect"].y0
             page.draw_line(fitz.Point(r["start"], y), fitz.Point(r["end"], y), color=d.get("color"),
                            width=d.get("width") or 0.4, dashes=d["dashes"])
-    return len(rows), len(moves)
+    return len(rows), len(moves), hairlines
 
 
 TF = re.compile(rb"/([^\s/\[\]()<>{}%]+)\s+[-+.\d]+\s+Tf")
@@ -304,10 +407,18 @@ def drop_unused_fonts(doc):
         if fkind == "xref":   # the font dict itself is an indirect object
             host, prefix = int(fval.split()[0]), ""
         keys = doc.xref_get_keys(host) if not prefix else [k for k in re.findall(r"/([^\s/<>\[\]()]+)\s", fval)]
-        for k in keys:
-            if k not in names:
-                doc.xref_set_key(host, f"{prefix}/{k}" if prefix else k, "null")
-                removed += 1
+        # The dictionary is written again with the used fonts only. Setting an entry to null would
+        # leave "/AI null" behind, which some readers report as a font resource that is not a dict.
+        kept = [(k, doc.xref_get_key(host, f"{prefix}/{k}" if prefix else k)) for k in keys if k in names]
+        kept = [(k, v) for k, (t, v) in kept if t != "null"]
+        if len(kept) == len(keys):
+            continue
+        new = "<<" + "".join(f"/{k} {v}" for k, v in kept) + ">>"
+        if prefix:
+            doc.xref_set_key(host, prefix, new)
+        else:
+            doc.update_object(host, new)
+        removed += len(keys) - len(kept)
     return removed
 
 
@@ -345,7 +456,7 @@ def main():
                          "comma-separated list per column, columns separated by ';'). Needs --arial")
     ap.add_argument("--tidy-leaders", action="store_true",
                     help="start every dotted leader of the hierarchy trees the same distance after "
-                         "its label. Needs --arial")
+                         "its label, and remove the zero-area fill copies of the line art. Needs --arial")
     ap.add_argument("--shift-key", default=None, metavar="LABEL,LABEL,...:DX_MM",
                     help="move these legend entries (the label as printed, and the swatch at its left) "
                          "DX_MM to the right at final size, to make room for longer names in the "
@@ -526,7 +637,7 @@ def main():
     # the same origin. Arial has Helvetica's advance widths, so labels keep their extent.
     converted = []
     renamed = []
-    tidied = (0, 0)
+    tidied = (0, 0, 0)
     if (a.rename or a.display_names) and not a.arial:
         sys.exit("--rename and --display-names need --arial (the text is set again there)")
     if a.arial:
@@ -594,7 +705,8 @@ def main():
           + (f"; re-inserted (collateral): {len(collateral)}" if collateral else "")
           + (f"; set again in Arial: {len(converted)}, unused font resources removed: {fonts_dropped}" if a.arial else "")
           + (f"; labels renamed: {len(renamed)}" if a.arial and (a.rename or a.display_names) else "")
-          + (f"; leaders set again: {tidied[0]}, bars moved: {tidied[1]}" if a.arial and a.tidy_leaders else "")
+          + (f"; leaders set again: {tidied[0]}, bars moved: {tidied[1]}, "
+             f"zero-area fills removed: {tidied[2]}" if a.arial and a.tidy_leaders else "")
           + (f"; hidden layers removed: {', '.join(hidden)}" if hidden else ""))
     if sizes:
         print(f"  text at final size: {min(sizes)}-{max(sizes)} pt; "

@@ -39,7 +39,11 @@ The script requires PyMuPDF and Pillow. On Linux, run it in `environment/finals.
 PyMuPDF 1.26.5), the environment of the cluster exports: other PyMuPDF versions set the text again at
 positions up to 1.3 pt apart (1.26.5 compared with 1.28.2 on Linux). The exports made on the Mac (Fig. 5, ED Figs. 1, 2, 3 and 9, Supp. Fig. 1)
 used PyMuPDF 1.27.2 with the macOS Arial. A Linux export in `finals.yml` prints the same words in the same
-order, at positions up to 1.6 pt from the Mac export (up to 5.6 pt for eight two-digit bar labels of Fig. 5c). The Arial files are read from the macOS
+order, at positions up to 1.6 pt from the Mac export (up to 5.6 pt for eight two-digit bar labels of Fig. 5c). The
+difference comes from the PyMuPDF version, not from the system: 1.26.5 reads a pair such as "h1 h2" in the chromosome
+headers of ED Figs. 1 to 3 as one span and sets it again as one string, which puts "h2" 1.6 pt left of its underline,
+and 1.27.2 reads two spans and keeps each in place (both run on the Mac with the same Arial, 2026-11-30). Use
+PyMuPDF 1.27.2 to reproduce the submitted files. The Arial files are read from the macOS
 font folder by default. On other systems, set `ARIAL_DIR` to the folder holding
 `Arial.ttf`, `Arial Bold.ttf`, `Arial Italic.ttf`, and `Arial Bold Italic.ttf`
 (or set `ARIAL`, `ARIAL_BOLD`, `ARIAL_ITALIC`, and `ARIAL_BOLD_ITALIC` one by one).
@@ -105,7 +109,10 @@ text again, so `nature_ai_export.py` can print the same names without the `.ai` 
 - `--rename OLD=NEW` (repeatable): for text that is not a bare label (callouts, axis titles).
 - `--tidy-leaders`: sets every dotted leader of the hierarchy trees again, starting 0.4 of the text
   size after its label. The trees were drawn with an estimated text width, so the gap varied, and
-  renamed labels differ in length.
+  renamed labels differ in length. It also removes the zero-area fills of the artwork: Illustrator
+  files draw most lines twice, stroked and as a fill of no area. The fill paints nothing in a standard
+  render, but some viewers draw it as a hairline, and the copy of a moved leader would lie under its
+  renamed label.
 - `--sort-key LABEL,...[;LABEL,...]`: puts the legend entries (label and swatch) in the given order,
   one list per column. Every entry of a column is set at the same x (swatch and text), on the rows
   of the existing legend. For Fig. 5 this is hierarchy order (`display_sort_key`): each parent directly
