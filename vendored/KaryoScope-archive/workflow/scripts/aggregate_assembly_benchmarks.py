@@ -13,7 +13,7 @@ Produces:
 
 Usage:
   python aggregate_assembly_benchmarks.py \
-      --results-dir /tgen_labs/barthel/projects/KaryoScope/results \
+      --results-dir $KS_PROJECTS/KaryoScope/results \
       --database KS_human_CHM13_v2 \
       --output results/assembly_benchmarks.combined.tsv \
       --summary results/assembly_benchmarks.summary.tsv

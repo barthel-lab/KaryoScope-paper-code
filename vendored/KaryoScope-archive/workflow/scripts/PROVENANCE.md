@@ -5,7 +5,8 @@ The scripts that the rules of `benchmarks/fig2/benchmark.smk` call to make the s
 the same file). They are copied byte for byte from the KaryoScope-archive Snakemake pipeline
 checkout at `$KS_SOFTWARE/github/barthel/KaryoScope-archive` (HEAD `7c976e04`), the checkout
 the tables were made from on 2026-04-21. No header was added, so each file's sha256 equals that
-of its source.
+of its source. The one exception is `aggregate_assembly_benchmarks.py`, where the results directory
+in the usage example of the docstring is written with `$KS_PROJECTS` (both sha256 values are in the table).
 
 Commit `7c976e04` and its parent `48fb59f` are in the private
 `barthel-lab/KaryoScope-archive-copy` (its `main` is `a1ab164`, which adds the MIT licence and
@@ -30,7 +31,7 @@ byte-identical to the one on disk (see Check).
 | `fill_gaps_censat.py` | working tree, modified from `7c976e04` (committed blob `f200837`) | `3954371e93cf31496c31f367dd4321a7c0e7b7a55ab2fd18eb770e8254a1959c` | 2026-04-21 14:26 | `fill_gaps_censat_HG002` (ran 14:30) |
 | `trim_bed_ends.py` | working tree, untracked | `0c61a7f8f02444cc82b5c39613ff40cf64b1bb9f6139d1d5cd98fc4e7192509d` | 2026-04-21 09:12 | `trim_repeat_CHM13`, `trim_region_CHM13` (ran 09:25-09:27) |
 | `contrast_HG002.py` | working tree, modified from `7c976e04` (committed blob `dcbad11`) | `70b2b69596fa5fe942b78a31a565c90660087d5ec7d35c1ee0499aee52e1560a` | 2026-04-21 11:21 | `contrast_HG002`, `contrast_censat_HG002`, `contrast_CHM13`, `contrast_censat_CHM13` (ran 10:29-14:36) |
-| `aggregate_assembly_benchmarks.py` | working tree, untracked | `b01b31cd13926ec78b100b42cbd79c412a8d2300c3626f28379a96abea771e38` | 2026-04-22 09:55 | `aggregate_assembly_benchmarks` (runtime tables, not the contrast tables; needs pandas) |
+| `aggregate_assembly_benchmarks.py` | working tree, untracked; the results directory in the usage example of the docstring is written as `$KS_PROJECTS/KaryoScope/results` (source sha256 `b01b31cd13926ec78b100b42cbd79c412a8d2300c3626f28379a96abea771e38`) | `67b2a4afa2cfe2c72ba1541af60550420dfbff284b2e4d24d157b614463f68ce` | 2026-04-22 09:55 | `aggregate_assembly_benchmarks` (runtime tables, not the contrast tables; needs pandas) |
 
 What the three modifications do:
 

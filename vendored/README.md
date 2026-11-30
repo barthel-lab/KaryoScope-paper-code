@@ -94,7 +94,7 @@ The nine Python scripts that the rules of `benchmarks/fig2/benchmark.smk` call: 
 processing for the Fig. 2 and Extended Data Fig. 5 contrast tables (`process_repeatmasker.py`,
 `priority_merge.py`, `find_n_regions.py`, `fill_gaps.py`, `process_censat.py`,
 `fill_gaps_censat.py`, `trim_bed_ends.py`), the per-base classification (`contrast_HG002.py`),
-and the runtime aggregation (`aggregate_assembly_benchmarks.py`). They are copied unmodified
+and the runtime aggregation (`aggregate_assembly_benchmarks.py`). They are copied unmodified (one path in a docstring of the last is written with `$KS_PROJECTS`)
 from the pipeline checkout at `7c976e04` (the commit named above for the resources), five of
 them from its working tree, where they were never committed. `PROVENANCE.md` there lists each
 file's source and sha256. `revision/concordance/ks_concord.sh` also uses `fill_gaps.py` and
