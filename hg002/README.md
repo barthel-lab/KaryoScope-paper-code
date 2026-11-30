@@ -66,7 +66,7 @@ Panel c (called panel b below and in `conf/hg002.yaml`, where it was drawn first
 | `--key-centre-on chr9` | the key placed so the gap between its two headers is centred under chr9's lowest Mb labels |
 | `--key-merge-colours`, `--key-label OLD=NEW` | one key entry per colour within a group, the labels joined with ' / ', and an entry renamed |
 | `--legend-with-key` | the scale legend in the key's row, left of the key, its last line on the key's last baseline |
-| `--no-legend-colons` | legend rows read Genome, Centromere, and Telomere, as in the published panel |
+| `--no-legend-colons` | legend rows read Genome, Centromere, and Subtelomere, without colons |
 | `--width-mm 180` | page written 180 mm wide, with text sized in printed points: chromosome names 6.5 pt (`--chrom-pt`), h1 and h2 5.5 pt (`--hap-pt`), Mb labels 5 pt (`--size-pt`), and legend 6 pt (`--legend-pt`) |
 | `--margin 6` | 6-unit page margin |
 | `--scale 1.76` | genome tracks at 1.76 px/Mb (1.4 in the first submission): taller chromosomes, to fill the 170 mm page |

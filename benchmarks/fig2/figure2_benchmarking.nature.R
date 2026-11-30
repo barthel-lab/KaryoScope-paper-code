@@ -391,7 +391,7 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
                      "hap2" = "Haplotype 2 (maternal)")
     )) +
     scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
-    scale_fill_manual(values = censat_compat_colours, name = "Compatibility", drop = FALSE) +
+    scale_fill_manual(values = censat_compat_colours, name = "Concordance", drop = FALSE) +
     labs(x = "Fraction of annotated bases", y = NULL) +
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top",

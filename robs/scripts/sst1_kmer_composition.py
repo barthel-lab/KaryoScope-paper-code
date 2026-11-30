@@ -67,9 +67,9 @@ FEATURE_COLORS = {}
 # deliberately share one label -- they are the same feature type on either side,
 # told apart by their row, exactly as in the manuscript figure.
 ARRAY_DISPLAY_LABELS = {
-    "Upstream partial": "2S/2L partial monomer",
-    "Main array": "SST1 sub family 1 array",
-    "Downstream partial": "2S/2L partial monomer",
+    "Upstream partial": "Type 2L/2S partial array",
+    "Main array": "SST1 subfamily 1 array",
+    "Downstream partial": "Type 2L/2S partial array",
 }
 
 
@@ -328,7 +328,7 @@ def build(all_data, present_feats, draw_title=False):
 
     # Rotated row labels down the left edge, one per array row.
     # Row-label font is set from the row height: at font_size 10 the longest
-    # label ("SST1 sub family 1 array") is ~120 px against a ~94 px row, so it
+    # label ("Type 2L/2S partial array") is ~120 px against a ~94 px row, so it
     # would overflow into the neighbouring rows and they would collide.
     row_h = rows_y[0][1] - rows_y[0][0]
     longest = max(len(ARRAY_DISPLAY_LABELS.get(a[0], a[0]))
