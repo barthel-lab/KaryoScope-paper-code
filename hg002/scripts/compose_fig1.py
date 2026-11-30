@@ -117,6 +117,21 @@ def compact_pieces(src, clip, scale, max_w, gap=None):
     return pieces, x * scale, gap
 
 
+def text_within(src, clip):
+    """A one-page copy of src (a document, as it stands in memory) whose text outside clip is removed;
+    graphics and images are kept. show_pdf_page(..., clip=clip) only hides what lies outside the clip,
+    so without this the text outside it would stay in the output PDF, invisible but extractable."""
+    doc = fitz.open("pdf", src.tobytes())
+    page = doc[0]
+    big = fitz.Rect(-1e5, -1e5, 1e5, 1e5)
+    for r in (fitz.Rect(big.x0, big.y0, big.x1, clip.y0), fitz.Rect(big.x0, clip.y1, big.x1, big.y1),
+              fitz.Rect(big.x0, clip.y0, clip.x0, clip.y1), fitz.Rect(clip.x1, clip.y0, big.x1, clip.y1)):
+        page.add_redact_annot(r)
+    page.apply_redactions(images=fitz.PDF_REDACT_IMAGE_NONE, graphics=fitz.PDF_REDACT_LINE_ART_NONE,
+                          text=fitz.PDF_REDACT_TEXT_REMOVE)
+    return doc
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ai", required=True, help="published Illustrator file (HG002_figure_v2_v1cen_grid.ai)")
@@ -213,7 +228,7 @@ def main():
     for rect, dx in pieces:
         x0 = a_left + dx
         page.show_pdf_page(fitz.Rect(x0, a_top, x0 + rect.width * scale_a, a_top + rect.height * scale_a),
-                           ai, 0, clip=rect)
+                           text_within(ai, rect), 0, clip=rect)
     page.show_pdf_page(fitz.Rect(0, b_top, W, b_top + b_rect.height), pb, 0)
     page.insert_font(fontname="ArialBold", fontfile=a.arial_bold)
     font = fitz.Font(fontfile=a.arial_bold)
