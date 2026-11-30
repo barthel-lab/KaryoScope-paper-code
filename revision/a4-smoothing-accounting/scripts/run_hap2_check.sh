@@ -15,6 +15,11 @@
 : "${KS_REFERENCES:?set KS_REFERENCES (see the repository README, Paths)}"
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 set -uo pipefail
 A=${KS_SOFTWARE}/github/barthel/KaryoScope-archive
 W=${KS_WORK}/a4_smoothing; RES=$W/results
@@ -40,7 +45,7 @@ echo "[$(date +%T)] annotate hap2 (repeat set only)"
 echo "annotate_rc=$? wall=$(grep 'Elapsed (wall' "$RES/time_hap2.txt" | awk '{print $NF}')"
 
 echo "[$(date +%T)] concordance"
-bash ${KS_WORK}/ks_concord.sh \
+bash "$PAPER_CODE/revision/concordance/ks_concord.sh" \
   --truth $W/HG002.hap2.RepeatMasker.renamed.bed \
   --pre  "$(ls $OUT/*.repeat.presmoothed.bed | head -1)" \
   --post "$(ls $OUT/*.repeat.smoothed.bed | head -1)" \

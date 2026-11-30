@@ -23,6 +23,11 @@
 : "${KS_REFERENCES:?set KS_REFERENCES (see the repository README, Paths)}"
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 set -uo pipefail
 export PATH=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin:$PATH
 W=${KS_WORK}/a2_ksweep; RES=$W/results/concord; mkdir -p "$RES"
@@ -51,7 +56,7 @@ echo "task=$SLURM_ARRAY_TASK_ID asm=$A k=$K set=$S dir=$D node=$(hostname)"
 ARGS=(--truth "$TRUTH" --pre "$PRE" --post "$POST" --hierarchy "$HIER"
       --feature-set "$S" --fai "$FAI" --no-fill --out "$OUT")
 [ "$S" = repeat ] && ARGS+=(--merge "$MERGE")
-bash ${KS_WORK}/ks_concord.sh "${ARGS[@]}"
+bash "$PAPER_CODE/revision/concordance/ks_concord.sh" "${ARGS[@]}"
 rc=$?
 echo "rc=$rc"
 [ -s "${OUT}.summary.tsv" ] && awk -v a=$A -v k=$K -v s=$S -v d=$D 'NR>1{print a"\t"k"\t"s"\t"d"\t"$0}' \

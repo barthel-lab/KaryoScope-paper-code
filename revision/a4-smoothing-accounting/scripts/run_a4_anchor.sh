@@ -13,13 +13,18 @@
 : "${KS_REFERENCES:?set KS_REFERENCES (see the repository README, Paths)}"
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
+# Repository root. Under sbatch the job runs from a spool copy named slurm_script, so take the
+# submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../.." && pwd)
 set -uo pipefail
 A=${KS_SOFTWARE}/github/barthel/KaryoScope-archive
 W=${KS_WORK}/a4_smoothing
 RES=$W/results; mkdir -p "$RES"
 export PATH=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin:$PATH
 echo "node: $(hostname)  start: $(date -Is)"
-bash ${KS_WORK}/ks_concord.sh \
+bash "$PAPER_CODE/revision/concordance/ks_concord.sh" \
   --truth ${KS_WORK}/a4_smoothing/HG002.hap1.RepeatMasker.renamed.bed \
   --pre  $W/annot_hg002hap1/hg002v1.1_hap1.HKS_human_CHM13_v2.repeat.presmoothed.bed \
   --post $W/annot_hg002hap1/hg002v1.1_hap1.HKS_human_CHM13_v2.repeat.smoothed.bed \
