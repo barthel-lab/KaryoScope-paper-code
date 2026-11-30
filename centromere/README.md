@@ -57,10 +57,32 @@ versions that give the published counts are pinned in the environment file.
   gzipped (it decompresses them into a temporary directory) and uses `inputs/` when
   `PER_CHR_BED_DIR` is not set. The originals are on the TGen cluster in
   `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`. On the TGen cluster
-  `KS_PROJECTS` is `/tgen_labs/barthel/projects`. The centromere intervals follow
-  KaryoScope-archive `workflow/scripts/get_centromeres.py` (rule `get_centromeres_assembly` in
-  `workflow/rules/smooth.smk`), the procedure of the Supplementary Methods. These 24 files are
-  the starting point of this directory.
+  `KS_PROJECTS` is `/tgen_labs/barthel/projects`.
+
+  `inputs/make_inputs.py RESULTS OUT_DIR` makes them again from the per-sample KaryoScope output
+  (KaryoScope-archive results directory `RESULTS`; on the TGen cluster
+  `$KS_PROJECTS/KaryoScope_guarracino/results`), with the two KaryoScope-archive rules that made
+  them, run without Snakemake:
+
+  1. per sample, `vendored/KaryoScope-archive/get_centromeres.py` (rule `get_centromeres_assembly`)
+     reads the 1 Mb and 100 kb binned region BEDs
+     (`<S>.assembly.KS_human_CHM13.region.presmoothed.scaffolded.binned{1000000,100000}.features.bed.gz`),
+     takes the first and last centromeric 1 Mb bin, widens that range by 1 Mb on each side, and
+     returns the first and last centromeric 100 kb bin inside it, per contig (the 1 Mb range when no
+     100 kb bin inside it is centromeric). Here a bin is centromeric unless its label contains
+     `p_arm`, `q_arm`, `arm_multigroup1`, `tel`, or `novel`; the range is not required to be
+     contiguous;
+  2. `vendored/KaryoScope-archive/pangenome_T2T_chromosome_centromere2.py` (rule
+     `pangenome_T2T_chromosomes_centromere`) keeps the chromosome-level contigs (`CM...`) and their
+     chromosome from each sample's `scaffold_stats.tsv`, and writes the 100 kb region bins from the
+     first to the last centromeric bin inside each contig's interval to the file of its
+     chromosome, for all samples (here a bin is centromeric unless its label contains `p_arm`,
+     `q_arm`, `arm_multigroup1`, or `tel`). Reverse-complemented (`_rc`) contigs are not written, so every
+     window is on a forward-oriented contig.
+
+  `inputs/samples.txt` lists the 231 samples of the published files (the rule's sample list,
+  recorded in the pipeline's Snakemake metadata). Run on 2026-11-29, step 1 gave the stored
+  intervals for all 231 samples byte for byte and step 2 gave all 24 files byte for byte.
 - **QC table**: `qc/tables/aggregate_qc_v4.curated.tsv`, one row per
   (sample, haplotype, chromosome, region, contig) with the per-region counts of
   each Flagger/NucFlag flag (`_n_Col`, `_n_Dup`, `_n_Err`, `_n_NNN`, `_n_COLLAPSE`,
