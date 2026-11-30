@@ -41,6 +41,8 @@ option_list <- list(
               help = "KaryoScope hierarchy file (feature_set, child, parent)"),
   make_option("--outdir", type = "character", default = "main",
               help = "Output directory for figures [default: %default]"),
+  make_option("--paired", action = "store_true", default = FALSE,
+              help = "Trial layout: one bar panel per truth set with two bars per label (upper haplotype 1, lower haplotype 2), no hierarchy brackets, and the panel arrangement of ED Fig. 5"),
   make_option("--display-names", action = "store_true", default = FALSE, dest = "display_names",
               help = paste("Print feature labels by their display names (common/display_names.py) and",
                            "set hierarchy-bracket labels that would overlap on separate lines"))
@@ -423,6 +425,30 @@ message(sprintf("  CenSat:       %s rows, %.1f Gb total",
                 format(nrow(cs_data), big.mark = ","), sum(cs_data$bp) / 1e9))
 
 
+# --paired: two bars per label in one panel (upper bar haplotype 1, lower bar haplotype 2).
+PAIRED <- isTRUE(opt$paired)
+paired_bars <- function(plot_data, order, colours, title, legend_rows = 1) {
+  lv <- rev(order)
+  plot_data <- plot_data %>%
+    mutate(row = as.numeric(factor(as.character(truth), levels = lv)),
+           y = row + ifelse(haplotype == "hap1", 0.19, -0.19))
+  ggplot(plot_data, aes(x = pct, y = y, fill = compat_display)) +
+    geom_col(position = "stack", width = 0.34, orientation = "y") +
+    scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
+    scale_y_continuous(breaks = seq_along(lv), labels = LAB(lv),
+                       limits = c(0.45, length(lv) + 0.55), expand = c(0, 0)) +
+    scale_fill_manual(values = colours, name = "Concordance", drop = FALSE) +
+    labs(x = "Fraction of annotated bases", y = NULL, title = title,
+         subtitle = "Upper bar, haplotype 1 (paternal). Lower bar, haplotype 2 (maternal).") +
+    theme_natbiotech() +
+    theme(legend.position = "bottom", legend.title.position = "top",
+          axis.text.y = element_text(size = rel(0.9)),
+          plot.title = element_text(size = rel(1), hjust = 0),
+          plot.subtitle = element_text(size = 5.5, colour = "grey30", hjust = 0)) +
+    guides(fill = guide_legend(nrow = legend_rows))
+}
+
+
 # ============================================================================
 # Panel A -- RepeatMasker concordance (stacked bars)
 # ============================================================================
@@ -441,6 +467,7 @@ build_panel_A <- function(rm_data, stage_filter = "smoothed") {
       truth = factor(truth, levels = rev(RM_TRUTH_ORDER)),
       compat_display = factor(compat_display, levels = names(rm_compat_colours))
     )
+  if (PAIRED) return(paired_bars(plot_data, RM_TRUTH_ORDER, rm_compat_colours, "RepeatMasker", 2))
 
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7) +
@@ -476,6 +503,7 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
       truth = factor(truth, levels = rev(CENSAT_LEAF_ORDER)),
       compat_display = factor(compat_display, levels = names(censat_compat_colours))
     )
+  if (PAIRED) return(paired_bars(plot_data, CENSAT_LEAF_ORDER, censat_compat_colours, "CenSat", 3))
 
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7) +
@@ -540,7 +568,7 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       limits = c(0.5, n_pred + 0.5),
       expand = c(0, 0)
     ) +
-    labs(x = NULL, y = "Truth annotation", title = title) +
+    labs(x = if (PAIRED) "KaryoScope prediction" else NULL, y = "Truth annotation", title = title) +
     theme_natbiotech() +
     theme(
       axis.text.x = element_text(angle = 45, hjust = 1, size = rel(0.85)),
@@ -550,9 +578,11 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       plot.title = element_text(size = rel(1), hjust = 0.5),
       plot.margin = margin(2, 2, 0, 2, unit = "mm")
     ) +
+    (if (PAIRED) theme(legend.position = "bottom", legend.key.width = unit(10, "mm"),
+                       legend.key.height = unit(2, "mm")) else NULL) +
     if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 
-  if (!is.null(parent_map)) {
+  if (!is.null(parent_map) && !PAIRED) {
     bracket_data <- compute_brackets(pred_labels, parent_map)
     p_brackets <- if (DISPLAY_NAMES) {
       layout <- layout_bracket_labels(bracket_data)
@@ -623,6 +653,14 @@ figure2 <- (
        wrap_elements(full = pD) + labs(tag = "d") + tag_theme)
 ) +
   plot_layout(heights = c(1, FIG2_MATRIX_ROW_HEIGHT))
+
+# --paired: the arrangement of ED Fig. 5 (bars in the left column, the wider matrices in the right).
+if (PAIRED) {
+  figure2 <- ((pA / pB) | (pC / pD)) +
+    plot_annotation(tag_levels = list(c("a", "c", "b", "d")),
+                    theme = theme(plot.tag = element_text(size = 8, face = "bold", family = "Arial"))) +
+    plot_layout(widths = c(1, 1.3))
+}
 
 
 # -- Save outputs ------------------------------------------------------------
