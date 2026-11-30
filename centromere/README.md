@@ -56,8 +56,7 @@ versions that give the published counts are pinned in the environment file.
   `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). The driver reads them
   gzipped (it decompresses them into a temporary directory) and uses `inputs/` when
   `PER_CHR_BED_DIR` is not set. The originals are on the TGen cluster in
-  `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`. On the TGen cluster
-  `KS_PROJECTS` is `/tgen_labs/barthel/projects`.
+  `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`.
 
   `inputs/make_inputs.py RESULTS OUT_DIR` makes them again from the per-sample KaryoScope output
   (KaryoScope-archive results directory `RESULTS`; on the TGen cluster
