@@ -126,8 +126,9 @@ def display_name(label, vocabulary="v2"):
 
 # Hierarchy order: the rows of each feature set's tree, top to bottom (Fig. 1b; ED Figs. 2b-e and 3b),
 # so that a parent is listed directly above its children in every legend. The root ("categorized") is not
-# a row. "tandem repeat" is not a tree row: it is the class benchmarks/fig2/contrast_HG002.py merges from
-# Satellite, Simple repeat, Low complexity and Noninterspersed, listed after those rows.
+# a row. "tandem repeat" is not a tree row: it is the class that contrast_HG002.py
+# (vendored/KaryoScope-archive/workflow/scripts/) merges from Satellite, Simple repeat, Low complexity and
+# Noninterspersed, listed after those rows.
 REGION_ORDER = ["centromeric", "aSat", "aSat HOR", "active HOR", "divergent HOR", "inactive HOR", "mixed aSat",
                 "monomeric", "bSat", "cenSat", "ct", "gSat", "HSat", "HSat1", "HSat1A", "HSat1B", "HSat2",
                 "HSat3", "rDNA", "arm", "p arm", "q arm"]

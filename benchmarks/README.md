@@ -57,9 +57,7 @@ KaryoScope-paper `scripts/`:
 | `fig2/figure2_benchmarking.nature.R` | `bfac6415…85d1a451` | draws the submitted Fig. 2: `figure2_benchmarking.R` at 180 x 168 mm (the journal's main-figure limit is 180 x 170 mm), Arial, the published layout and lettering (bars in a and c, matrices in b and d), cells in percent, 5 pt bracket labels, Quartz PDF device. From KaryoScope-paper `main` (`5c11d87`) `scripts/` |
 | `edfig5/supplementary_CHM13_benchmarking.R` | `587d359c…6b49b3bc` | the working-tree script, with the `tandem_repeat` category |
 | `edfig5/supplementary_CHM13_benchmarking_old.R` | `66069e78…582c6c87` | the earlier version, without `tandem_repeat`, that drew the first-submission figure |
-| `fig2/benchmark.smk` | `b41cf884…1a55aa90` | the working-tree rules file (uncommitted changes), for the rule definitions |
-| `fig2/contrast_HG002.py` | `70b2b695…52e1560a` | classifies truth vs prediction per region using the feature hierarchy (`*.contrast.tsv`) |
-| `fig2/trim_bed_ends.py` | `0c61a7f8…7192509d` | trims the last k − 1 bases of each sequence from a tiled truth BED |
+| `fig2/benchmark.smk` | `b41cf884…1a55aa90` as run | the working-tree rules file (uncommitted changes); the copy here differs only in the script paths, which point at the copies in this repository |
 
 Inputs are the six `*.contrast.tsv` tables in `fig2/data/` (HG002 hap1 and hap2,
 RepeatMasker and CenSat) and `edfig5/data/` (CHM13), each directory with a
@@ -68,11 +66,25 @@ RepeatMasker and CenSat) and `edfig5/data/` (CHM13), each directory with a
 The tables are copies of the pipeline outputs in
 `$KS_PROJECTS/KaryoScope/results/{HG002,CHM13}/assembly/hap*/KaryoScope/KS_human_CHM13_v2/`
 (rule `contrast_HG002` and its CenSat and CHM13 counterparts in `fig2/benchmark.smk`).
-The rules upstream of them call scripts from the KaryoScope-archive working tree at
-`7c976e04` that are not in this repository (`fill_gaps.py` and `fill_gaps_censat.py`
-with uncommitted changes, `find_n_regions.py` untracked).
-`revision/concordance/ks_concord.sh` reproduces the per-base numbers from the
-annotation BEDs.
+The Python scripts those rules call (`process_repeatmasker.py`, `priority_merge.py`,
+`find_n_regions.py`, `fill_gaps.py`, `process_censat.py`, `fill_gaps_censat.py`,
+`trim_bed_ends.py`, `contrast_HG002.py`) are in
+`vendored/KaryoScope-archive/workflow/scripts/`, copied byte for byte from the
+KaryoScope-archive working tree at `7c976e04`, where five of them were uncommitted;
+`PROVENANCE.md` there gives the source and sha256 of each. `fig2/benchmark.smk` calls
+these copies. The truth inputs are in `$KS_SOFTWARE/github/barthel/KaryoScope-archive/resources/`
+(`KS_human_HG002/`: the RepeatMasker and CenSat `.bb` downloads and the assembly `.fai`;
+`KS_human_CHM13/`: `CHM13_rep.bed`, `CHM13_reg.bed`, `CHM13.fasta.gz.fai`), the HG002
+assemblies for `find_n_regions.py` are `$KS_REFERENCES/HG002/hg002v1.1_{PATERNAL,MATERNAL}.fasta.gz`,
+and the KaryoScope annotations (`{repeat,region}.{presmoothed,smoothed}.features.bed.gz`, made
+2026-04-09) were moved to `$KS_PROJECTS/KaryoScope/results/_archive_40thread/{HG002,CHM13}/hap*/`.
+Checked 2026-11-29 with the vendored scripts only (`environment/d4z4.yml` for Python 3.11 and
+bedtools 2.31.1; `bigBedToBed` from UCSC tools): every intermediate rule output is
+byte-identical to the one on disk (12 per HG002 haplotype, 2 for CHM13), each
+`bedtools unionbedg` output is byte-identical to the April one, and the six tables are
+byte-identical to the committed ones (`SHA256SUMS` above).
+`revision/concordance/ks_concord.sh` runs the same chain (`fill_gaps.py`,
+`bedtools unionbedg`, `contrast_HG002.py`, the vendored copies) on any annotation BED.
 
 The scripts set `base_family = "Arial"`. Arial must be installed and visible to
 fontconfig; otherwise R substitutes another font (DejaVu Sans in a bare conda

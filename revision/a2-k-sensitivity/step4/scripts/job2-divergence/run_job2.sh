@@ -29,6 +29,8 @@ set -uo pipefail
 W=${KS_WORK}/a2_step4/job2_divergence
 A5=${KS_WORK}/a5_divergence
 ARCH=${KS_SOFTWARE}/github/barthel/KaryoScope-archive
+# pipeline scripts: the copies vendored in this repository
+ARCH_SCRIPTS=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../../vendored/KaryoScope-archive/workflow/scripts" && pwd)
 KSBIN=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin
 KS=$KSBIN/karyoscope
 export KARYOSCOPE_HKS=${KS_SOFTWARE}/github/barthel/HKS/target/release/hks
@@ -75,7 +77,7 @@ else
   echo "FATAL: regenerated mutant differs from A5's on-disk .fai/summary/projected truth -- stopping" | tee -a "$PROV"
   cmp "$D/mut.fa.fai" "$A5/$TAG/mut.fa.fai" | head -2; exit 3
 fi
-python3 "$ARCH/workflow/scripts/find_n_regions.py" "$D/mut.fa" > "$D/mut.n_regions.bed" 2>>"$RES/prep.log"
+python3 "$ARCH_SCRIPTS/find_n_regions.py" "$D/mut.fa" > "$D/mut.n_regions.bed" 2>>"$RES/prep.log"
 echo "  n_gap_intervals: $(wc -l < "$D/mut.n_regions.bed")" | tee -a "$PROV"
 
 # ---- 2+3. annotate at each k, then concordance

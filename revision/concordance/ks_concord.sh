@@ -27,7 +27,9 @@
 : "${KS_SOFTWARE:?set KS_SOFTWARE (see the repository README, Paths)}"
 set -euo pipefail
 
-ARCH=${KS_SOFTWARE}/github/barthel/KaryoScope-archive/workflow/scripts
+# fill_gaps.py and contrast_HG002.py: the vendored copies of the KaryoScope-archive
+# scripts (vendored/KaryoScope-archive/workflow/scripts/PROVENANCE.md).
+ARCH=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../vendored/KaryoScope-archive/workflow/scripts" && pwd)
 BT=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin/bedtools
 KMER=31; MERGE=""; GAPS=""; KEEP=0; NOFILL=0
 usage () { sed -n '2,30p' "$0"; exit 1; }
