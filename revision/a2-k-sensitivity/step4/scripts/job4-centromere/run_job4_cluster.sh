@@ -3,7 +3,7 @@
 # Steps 1-3 (concatenate, NucFlag QC filter, per-chromosome clustering) and the
 # published gate (--sil-threshold 0.5 --centroid-sd 5) via KS_allchr_barplot.py,
 # then per-haplotype labels. Scripts: KaryoScope-analysis@pangenome_structure_V2
-# (90e2874), exported to a6_sweeps/cent/scripts. The PUBLISHED-input control is
+# (90e2874), vendored in centromere/scripts. The PUBLISHED-input control is
 # the A6 run (job 37136128) whose assignments are reused and re-gated identically.
 #SBATCH --job-name=a2s4_cenclu
 #SBATCH --partition=compute
@@ -18,12 +18,14 @@
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
 set -uo pipefail
 W=${KS_WORK}/a2_step4/job4_centromere
-S=${KS_WORK}/a6_sweeps/cent/scripts
 # The committed QC table (centromere/qc/). Under sbatch the job runs from a spool copy named
 # slurm_script, so take the submitted path from SLURM.
 SELF=${BASH_SOURCE[0]}
 [[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
 PAPER_CODE=$(cd "$(dirname "$SELF")/../../../../.." && pwd)
+# Yi-An's scripts as vendored (centromere/scripts) and this directory's helpers.
+S=$PAPER_CODE/centromere/scripts
+J=$PAPER_CODE/revision/a2-k-sensitivity/step4/scripts/job4-centromere
 QC=$PAPER_CODE/centromere/qc/tables/aggregate_qc_v4.curated.tsv
 PY=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin/python
 export PATH=${KS_HOME}/software/bin:$PATH
@@ -32,7 +34,7 @@ PROV=$W/prov/prov_cluster.txt; mkdir -p $W/prov $W/labels
 {
   echo "=== A2 step4 job4b clustering ==="
   echo "date: $(date -Is)  job: ${SLURM_JOB_ID:-NA}  node: $(hostname)"
-  echo "scripts: KaryoScope-analysis@pangenome_structure_V2 90e2874 (a6_sweeps/cent/scripts)"
+  echo "scripts: KaryoScope-analysis@pangenome_structure_V2 90e2874 (vendored: $S)"
   echo "gate: --sil-threshold 0.5 --centroid-sd 5 (centroid scan on)"
 } | tee "$PROV"
 for K in 21 31 51; do
@@ -58,12 +60,12 @@ for K in 21 31 51; do
       --output $D/out/barplot_sil0.5_sd5.svg --matrix-type count_log1p_zscore --sil-threshold 0.5 --centroid-sd 5 \
       > $D/out/barplot_sil0.5_sd5.stdout 2> $D/out/barplot.stderr
   grep -E "Grand total|chr[0-9XY]+:" $D/out/barplot_sil0.5_sd5.stdout | tee -a "$PROV"
-  $PY $W/cen_labels.py --assignments $D/out/allchr_structure.sequence_assignments.tsv --bed "$PASS" --k $K --out $W/labels/labels_k$K.tsv | tee -a "$PROV"
+  $PY $J/cen_labels.py --assignments $D/out/allchr_structure.sequence_assignments.tsv --bed "$PASS" --k $K --out $W/labels/labels_k$K.tsv | tee -a "$PROV"
 done
 # published-input control: A6's step-3 output on the v1.1.0 annotations, re-gated identically
 A6=${KS_WORK}/a6_sweeps/cent/out
-$PY $W/cen_labels.py --assignments $A6/allchr_structure.sequence_assignments.tsv \
+$PY $J/cen_labels.py --assignments $A6/allchr_structure.sequence_assignments.tsv \
     --bed $A6/${NAME%.bed}.pass.bed --k published --out $W/labels/labels_published.tsv | tee -a "$PROV"
 echo "[$(date +%T)] collate" | tee -a "$PROV"
-$PY $W/collate_job4.py | tee -a "$PROV"
+$PY $J/collate_job4.py | tee -a "$PROV"
 echo "date_end: $(date -Is)" | tee -a "$PROV"

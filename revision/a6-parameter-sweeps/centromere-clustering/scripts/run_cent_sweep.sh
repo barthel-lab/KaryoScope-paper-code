@@ -48,11 +48,12 @@ BEDDIR=${KS_PROJECTS}/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_huma
 SELF=${BASH_SOURCE[0]}
 [[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
 PAPER_CODE=$(cd "$(dirname "$SELF")/../../../.." && pwd)
+# Yi-An's scripts as vendored: KaryoScope-analysis pangenome_structure_V2 90e2874, scripts/.
+S=$PAPER_CODE/centromere/scripts
 QC=$PAPER_CODE/centromere/qc/tables/aggregate_qc_v4.curated.tsv
 COLORS=${KS_SOFTWARE}/github/barthel/KaryoScope/resources/registry/KS_human_CHM13
 PY=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin/python
 export PATH=${KS_HOME}/software/bin:$PATH   # Rscript
-S=$W/scripts
 OUT=$W/out
 NAME=pangenome.ALLchr.centromere.KS_human_CHM13.presmoothed.region.bed
 PASS=$OUT/pangenome.ALLchr.centromere.KS_human_CHM13.presmoothed.region.pass.bed
@@ -63,7 +64,7 @@ echo "date: $(date -Is)  job: ${SLURM_JOB_ID:-NA}  node: $(hostname)"
 echo "beds:   $BEDDIR"
 echo "qc:     $QC"
 echo "colors: $COLORS"
-echo "scripts: origin/pangenome_structure_V2 @ $(git -C ${KS_SOFTWARE}/github/barthel/KaryoScope-analysis rev-parse --short origin/pangenome_structure_V2)"
+echo "scripts: $S (vendored KaryoScope-analysis pangenome_structure_V2 90e2874)"
 mkdir -p "$OUT" "$W/logs" "$W/sweep"
 
 # ---- Stage 1: steps 1-3, once ----------------------------------------------
@@ -153,4 +154,4 @@ $PY "$S/KS_allchr_allele_heatmap.py" --assignments "$ASGN" --bed "$PASS" \
 echo "  step7b rc=$?"
 
 echo
-echo "[$(date +%T)] done. Collate with: $PY $W/collate.py"
+echo "[$(date +%T)] done. Collate with: $PY $PAPER_CODE/revision/a6-parameter-sweeps/centromere-clustering/scripts/collate.py"
