@@ -1,7 +1,8 @@
 # Provenance: vendored/KaryoScope-archive/workflow/scripts
 
 The scripts that the rules of `benchmarks/fig2/benchmark.smk` call to make the six
-`*.contrast.tsv` tables of Fig. 2 and Extended Data Fig. 5 (and the runtime aggregation rule in
+`*.contrast.tsv` tables of Fig. 2 and Extended Data Fig. 5, and the CHM13 truth sets `CHM13_rep.bed`
+and `CHM13_reg.bed` that the CHM13 tables are compared with (and the runtime aggregation rule in
 the same file). They are copied byte for byte from the KaryoScope-archive Snakemake pipeline
 checkout at `$KS_SOFTWARE/github/barthel/KaryoScope-archive` (HEAD `7c976e04`), the checkout
 the tables were made from on 2026-04-21. No header was added, so each file's sha256 equals that
@@ -13,9 +14,12 @@ Commit `7c976e04` and its parent `48fb59f` are in the private
 priority files and changes none of these scripts). They are not in the public
 `barthel-lab/KaryoScope-archive`, whose `main` (`4434885`) has a different history: there
 `fill_gaps.py`, `process_repeatmasker.py`, `process_censat.py` and `priority_merge.py` differ
-from the copies below, and the other five files do not exist.
+from the copies below, `get_repeat_featureset.py` and `get_region_featureset.py` are older versions,
+and the other five files do not exist. Commit `7c976e04` is also in the public
+`barthel-lab/KaryoScope-museum`, where both `get_*_featureset.py` files have the same git blobs as the
+copies here.
 
-Five of the nine files were never committed: three were modified in the working tree and two
+Five of the eleven files were never committed: three were modified in the working tree and two
 were untracked. For those the source is "working tree" and the sha256 is the identity. Each
 modification time precedes the end time that Snakemake recorded for the rule that ran it
 (`.snakemake/metadata` of `$KS_PROJECTS/KaryoScope`), and every rebuilt intermediate is
@@ -31,6 +35,8 @@ byte-identical to the one on disk (see Check).
 | `fill_gaps_censat.py` | working tree, modified from `7c976e04` (committed blob `f200837`) | `3954371e93cf31496c31f367dd4321a7c0e7b7a55ab2fd18eb770e8254a1959c` | 2026-04-21 14:26 | `fill_gaps_censat_HG002` (ran 14:30) |
 | `trim_bed_ends.py` | working tree, untracked | `0c61a7f8f02444cc82b5c39613ff40cf64b1bb9f6139d1d5cd98fc4e7192509d` | 2026-04-21 09:12 | `trim_repeat_CHM13`, `trim_region_CHM13` (ran 09:25-09:27) |
 | `contrast_HG002.py` | working tree, modified from `7c976e04` (committed blob `dcbad11`) | `70b2b69596fa5fe942b78a31a565c90660087d5ec7d35c1ee0499aee52e1560a` | 2026-04-21 11:21 | `contrast_HG002`, `contrast_censat_HG002`, `contrast_CHM13`, `contrast_censat_CHM13` (ran 10:29-14:36) |
+| `get_repeat_featureset.py` | committed, `7c976e04` (unchanged in the working tree) | `90fb607f38dc548a3191050ffcb25b5caf89d90b640ff20c732989e7f623f551` | | `get_repeat_featureset_CHM13` (makes `CHM13_rep.bed`) |
+| `get_region_featureset.py` | committed, `7c976e04` (unchanged in the working tree) | `03f3c3193848db16786161fdc600b46f794733477c7fe9f83bd56cf9b75d7764` | | `get_region_featureset_CHM13` (makes `CHM13_reg.bed`) |
 | `aggregate_assembly_benchmarks.py` | working tree, untracked; the results directory in the usage example of the docstring is written as `$KS_PROJECTS/KaryoScope/results` (source sha256 `b01b31cd13926ec78b100b42cbd79c412a8d2300c3626f28379a96abea771e38`) | `67b2a4afa2cfe2c72ba1541af60550420dfbff284b2e4d24d157b614463f68ce` | 2026-04-22 09:55 | `aggregate_assembly_benchmarks` (runtime tables, not the contrast tables; needs pandas) |
 
 What the three modifications do:
@@ -74,3 +80,11 @@ with these copies only (Python 3.11.17 and bedtools 2.31.1 from `environment/d4z
   (`results/_archive_40thread/`) is byte-identical to the April `*.vs.presmoothed.vs.smoothed.bed`
   for all six comparisons, and `contrast_HG002.py` on it gives the six committed tables
   (`benchmarks/fig2/data/SHA256SUMS`, `benchmarks/edfig5/data/SHA256SUMS`) byte for byte.
+- CHM13 truth sets (checked 2026-11-30): from fresh downloads of the CHM13 analysis set, the UCSC
+  `chm13v2.0_rmsk.bb`, and CenSatData `chm13v2.0.cenSatv2.1.bed`, the rules `get_fasta_CHM13` to
+  `get_region_featureset_CHM13` reproduce the pipeline's `CHM13.fasta.gz.fai`,
+  `CHM13.RepeatMasker{,.processed,.processed.sorted,.processed.sorted.merged}.bed`,
+  `CHM13.censat.processed.bed`, `CHM13_rep.bed` (sha256 `0e4e3971…d97385`),
+  `CHM13_reg.bed` (sha256 `86a785e2…5dda87`) and both priority files byte for byte, and
+  `trim_bed_ends.py` on them gives the April `CHM13_rep.trimmed.bed` and `CHM13_reg.trimmed.bed`
+  that `compare_CHM13` and `compare_censat_CHM13` read.

@@ -76,7 +76,14 @@ KaryoScope-archive working tree at `7c976e04`, where five of them were uncommitt
 `PROVENANCE.md` there gives the source and sha256 of each. `fig2/benchmark.smk` calls
 these copies. The truth inputs are in `$KS_SOFTWARE/github/barthel/KaryoScope-archive/resources/`
 (`KS_human_HG002/`: the RepeatMasker and CenSat `.bb` downloads and the assembly `.fai`;
-`KS_human_CHM13/`: `CHM13_rep.bed`, `CHM13_reg.bed`, `CHM13.fasta.gz.fai`), the HG002
+`KS_human_CHM13/`: `CHM13_rep.bed`, `CHM13_reg.bed`, `CHM13.fasta.gz.fai`). All of them are
+public downloads or are made from public downloads by rules in `fig2/benchmark.smk`: the HG002
+`.bb` files by the `get_*_HG002` rules (T2T HG002 annotation bucket), the HG002 `.fai` files are
+byte-identical to the public `hg002v1.1.{pat,mat}.fasta.gz.fai` of
+`https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/`, and `CHM13_rep.bed`,
+`CHM13_reg.bed`, and `CHM13.fasta.gz.fai` by the rules `get_fasta_CHM13` to
+`get_region_featureset_CHM13` (CHM13 analysis set, UCSC `chm13v2.0_rmsk.bb`, CenSatData
+`chm13v2.0.cenSatv2.1.bed`; byte-identical, checked 2026-11-30). The HG002
 assemblies for `find_n_regions.py` are `$KS_REFERENCES/HG002/hg002v1.1_{PATERNAL,MATERNAL}.fasta.gz`,
 and the KaryoScope annotations (`{repeat,region}.{presmoothed,smoothed}.features.bed.gz`, made
 2026-04-09) were moved to `$KS_PROJECTS/KaryoScope/results/_archive_40thread/{HG002,CHM13}/hap*/`.
