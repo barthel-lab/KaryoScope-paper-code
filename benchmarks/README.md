@@ -89,7 +89,8 @@ byte-identical to the public `hg002v1.1.{pat,mat}.fasta.gz.fai` of
 `chm13v2.0.cenSatv2.1.bed`; byte-identical, checked 2026-11-30). The HG002
 assemblies for `find_n_regions.py` are `$KS_REFERENCES/HG002/hg002v1.1_{PATERNAL,MATERNAL}.fasta.gz`,
 and the KaryoScope annotations (`{repeat,region}.{presmoothed,smoothed}.features.bed.gz`, made
-2026-04-09) were moved to `$KS_PROJECTS/KaryoScope/results/_archive_40thread/{HG002,CHM13}/hap*/`.
+2026-04-09, commands in the next section) were moved to
+`$KS_PROJECTS/KaryoScope/results/_archive_40thread/{HG002,CHM13}/hap*/`.
 Checked 2026-11-29 with the vendored scripts only (`environment/d4z4.yml` for Python 3.11 and
 bedtools 2.31.1; `bigBedToBed` from UCSC tools): every intermediate rule output is
 byte-identical to the one on disk (12 per HG002 haplotype, 2 for CHM13), each
@@ -97,6 +98,56 @@ byte-identical to the one on disk (12 per HG002 haplotype, 2 for CHM13), each
 byte-identical to the committed ones (`SHA256SUMS` above).
 `revision/concordance/ks_concord.sh` runs the same chain (`fill_gaps.py`,
 `bedtools unionbedg`, `contrast_HG002.py`, the vendored copies) on any annotation BED.
+
+### The KaryoScope annotations
+
+The annotations were made on 2026-04-09 by the KaryoScope-archive Snakemake pipeline at
+commit `7c976e04` (public in `barthel-lab/KaryoScope-museum`), run from
+`$KS_PROJECTS/KaryoScope`. Its `.snakemake/metadata` records each command. The rules and
+scripts are the committed `7c976e04` versions (the later working-tree edits of the rules and of
+`smooth_features.py` date from 2026-04-22), and the check below reproduces the outputs with
+them. Per haplotype, two steps
+(rules `get_featureIDs_assembly` and `smooth_features_assembly`, 40 threads each), each
+output then compressed with `bgzip -@ 40`:
+
+```bash
+# get_featureIDs: KaryoScope v1.1.0 native/get_featureIDs (make). Its source differs from the
+# pipeline's workflow/scripts/get_featureIDs.cpp only in the #include paths and whitespace.
+# DB: KS_human_CHM13_v2 (KMC, doi:10.5281/zenodo.20217996); its index/features.kmc_{pre,suf}
+# and hierarchy.tsv are byte-identical to the pipeline's copies, and features.tsv differs only
+# in the name of the first column.
+get_featureIDs -d $DB/index/features.kmc_pre -i HG002.hap1.fasta.gz -t 40 -o features \
+    -p HG002.hap1.KS_human_CHM13_v2
+bgzip -@ 40 features/HG002.hap1.KS_human_CHM13_v2.combined.presmoothed.featureIDs.bed
+# smooth_features.py: KaryoScope-archive 7c976e04 workflow/scripts/ (Python standard library only)
+for fs in repeat region; do
+  python smooth_features.py -i features/HG002.hap1.KS_human_CHM13_v2.combined.presmoothed.featureIDs.bed.gz \
+      --phylogeny $DB/hierarchy.tsv --features $DB/features.tsv --feature_set $fs -t 40 -o KaryoScope
+done
+bgzip -@ 40 KaryoScope/*.features.bed
+```
+
+`smooth_features.py` writes both `<prefix>.<set>.presmoothed.features.bed` and
+`<prefix>.<set>.smoothed.features.bed`; there is no scaffold or bin step. KaryoScope v1.1.0
+(tag `4c09ce5`) gives the same files in one command (default smoothing; the outputs are named
+`<input>.<db>.<set>.{presmoothed,smoothed}.bed.gz`, without `.features`):
+
+```bash
+export KARYOSCOPE_GET_FEATUREIDS=<KaryoScope v1.1.0>/native/get_featureIDs/build/get_featureIDs
+karyoscope annotate -i HG002.hap1.fasta.gz -o <outdir> --db KS_human_CHM13_v2 \
+    --feature-set repeat --feature-set region -t 40
+``` The inputs, with
+the names the pipeline gave them: `HG002.hap1.fasta.gz` and `HG002.hap2.fasta.gz` are
+`$KS_REFERENCES/HG002/hg002v1.1_{PATERNAL,MATERNAL}.fasta.gz` (contigs `chr1_PATERNAL`, ...;
+their `.fai` files equal the public `hg002v1.1.{pat,mat}.fasta.gz.fai` above), and
+`CHM13.hap1.fasta.gz` is `$KS_REFERENCES/CHM13v2/chm13v2.0.fasta.gz`.
+
+Checked 2026-11-30 on HG002 hap1 (SLURM, 40 threads): the combined featureIDs BED
+(128,518,074 lines) and the four `{repeat,region}.{presmoothed,smoothed}.features.bed.gz`
+equal the April files, decompressed content byte for byte, and the bgzip files are also
+byte-identical. `get_featureIDs` took 5 min 11 s and 37.8 GB peak RSS, `smooth_features.py`
+about 2.5 min and 8.5 GB per feature set. The v1.1.0 `karyoscope annotate` command above gives
+the same four files, also byte for byte as bgzip files (8 min 50 s, 37.8 GB).
 
 The scripts set `base_family = "Arial"`. Arial must be installed and visible to
 fontconfig; otherwise R substitutes another font (DejaVu Sans in a bare conda
