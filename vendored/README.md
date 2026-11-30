@@ -88,6 +88,17 @@ and ties are broken alphabetically), so it does not reproduce these windows.
 is the same code under a different header.
 
 
+## KaryoScope-ISCN analysis modules (`KaryoScope-ISCN/src/`, at `5507369`)
+
+The A6 Robertsonian parameter sweep and the A2 step 3 k-sweep import
+`karyoscope_iscn.core.{bedio,cumulative,detect,refine}` and `karyoscope_iscn.reference`.
+`KaryoScope-ISCN/src/karyoscope_iscn/` contains those modules, the modules they import in
+turn, and the `chm13v2.0` reference tables, unmodified, from commit `5507369` (branch
+`feat/refine-pivot-and-k-sweep`, merged into `main` as `fd2aab0`). This is a different commit
+from the four figure files above. Point `$KS_ISCN_SRC` at `KaryoScope-ISCN/src` to use them.
+Each file's sha256, the authors, and the reason the commit is pinned are listed
+in `KaryoScope-ISCN/src/PROVENANCE.md`.
+
 ## KaryoScope-archive benchmark scripts (`KaryoScope-archive/workflow/scripts/`)
 
 The nine Python scripts that the rules of `benchmarks/fig2/benchmark.smk` call: the truth
@@ -99,14 +110,3 @@ from the pipeline checkout at `7c976e04` (the commit named above for the resourc
 them from its working tree, where they were never committed. `PROVENANCE.md` there lists each
 file's source and sha256. `revision/concordance/ks_concord.sh` also uses `fill_gaps.py` and
 `contrast_HG002.py` from here.
-
-## KaryoScope-ISCN analysis modules (`KaryoScope-ISCN/src/`, at `5507369`)
-
-The A6 Robertsonian parameter sweep and the A2 step 3 k-sweep import
-`karyoscope_iscn.core.{bedio,cumulative,detect,refine}` and `karyoscope_iscn.reference`.
-`KaryoScope-ISCN/src/karyoscope_iscn/` contains those modules, the modules they import in
-turn, and the `chm13v2.0` reference tables, unmodified, from commit `5507369` (branch
-`feat/refine-pivot-and-k-sweep`, merged into `main` as `fd2aab0`). This is a different commit
-from the four figure files above. Point `$KS_ISCN_SRC` at `KaryoScope-ISCN/src` to use them.
-Each file's sha256, the authors, and the reason the commit is pinned are listed
-in `KaryoScope-ISCN/src/PROVENANCE.md`.

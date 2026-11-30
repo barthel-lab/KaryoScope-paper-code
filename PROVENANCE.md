@@ -59,10 +59,10 @@ published results. The changes made to each directory are listed in its README.
 | `illustrator/` | barthel-lab/KaryoScope-paper | `main` | `scripts/nature_ai_export.py`, with the Arial Bold path set by `$ARIAL_BOLD` |
 | `vendored/KaryoScope-ISCN/` (four figure files) | barthel-lab/KaryoScope-ISCN | `68a9816` | head of PR #87 (lowercase Fig. 3 panel letters) |
 | `vendored/KaryoScope-ISCN/src/` | barthel-lab/KaryoScope-ISCN | `5507369` | 11 analysis modules, unmodified |
+| `vendored/KaryoScope-archive/workflow/scripts/` | KaryoScope-archive pipeline, committed at `7c976e04` and its working tree | `7c976e04` + working tree | the nine scripts behind the Fig. 2 and ED Fig. 5 contrast tables; sha256 in `PROVENANCE.md` there |
 | `vendored/KaryoScope-conductor/` | barthel-lab/KaryoScope-conductor | `0732e96` | ten files |
 | `vendored/KaryoScope-archive-resources/` | KaryoScope-archive pipeline | `7c976e04` | palettes, k-mer counts, and priority and hierarchy files |
 | `vendored/KaryoScope-archive/bin_features.py` | barthel-lab/KaryoScope-archive (public) | `4434885` | binning script for the D4Z4 and centromere windows |
-| `vendored/KaryoScope-archive/workflow/scripts/` | KaryoScope-archive pipeline, committed at `7c976e04` and its working tree | `7c976e04` + working tree | the nine scripts behind the Fig. 2 and ED Fig. 5 contrast tables; sha256 in `PROVENANCE.md` there |
 
 Commit `7c976e04` (the KaryoScope-archive pipeline commit named above) is not in
 the public `barthel-lab/KaryoScope-archive` repository. It is reachable in the
