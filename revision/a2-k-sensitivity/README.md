@@ -53,7 +53,7 @@ Inputs of the spec:
 | `CHM13_gen.bed`, `.priority.txt` (612,909 rows) | `build-specs/featuresets/make_chr_gen.sh` | `994257d5…`, `239c5ed7…` |
 | `CHM13_acro.bed`, `.priority.txt` (168 rows) | `build-specs/featuresets/make_acro_subtelo.sh` | `bfb42a69…`, `5219699c…` |
 | `CHM13_subtelo.bed`, `.priority.txt` (2,604 rows) | same | `6b7f96cb…`, `146d3ed3…` |
-| `colors.tsv` | `HKS_human_CHM13_v2` as deposited (the six-set file) | `12e8bc6a…` |
+| `colors.tsv` | `HKS_human_CHM13_v2/colors.tsv` of the Zenodo deposit ([doi:10.5281/zenodo.21150216](https://doi.org/10.5281/zenodo.21150216), `HKS_human_CHM13_v2.tar.gz`); default of `build_ksweep.sh` | `12e8bc6a…` |
 
 The six BED and priority files are the ones the shipped `HKS_human_CHM13_v2` was
 built from. They sit in the working tree of the KaryoScope-archive checkout
@@ -106,9 +106,15 @@ through barthel-lab/KaryoScope-museum, see `../../vendored/KaryoScope-archive/wo
 | `get_gene_featureset.py` | `35c45ad42bfa7e277ad73231f6e55bb41a68a2312762ccfcf925e36cbf6fd014` |
 | `andrea.fixed.plus.PHR.bed` (working tree, untracked) | `2f095e340e0ac7ded37ff79f34962901bd167b008e80ffd92f33b863ec7987cb` |
 
-The `colors.tsv` of the cluster's `HKS_human_CHM13_v2` gained four `strand` rows on
-2026-11-04, one of which gives `categorized` a second colour. Pass the deposited
-six-set file (on the cluster, `colors.tsv.bak.20261104` next to it) as `$KS_V2_COLORS`.
+The colours file is `HKS_human_CHM13_v2/colors.tsv` of the Zenodo deposit of
+`HKS_human_CHM13_v2` (doi:10.5281/zenodo.21150216, `HKS_human_CHM13_v2.tar.gz`, md5
+`2cd17dc51d2002fbf96b20a65909c86c`), sha256
+`12e8bc6a93fc22ba822f78e4ffd3ee70ee19c4276c24f0489f3ad1169d5d7a5e`. `build_ksweep.sh`
+uses it by default: unless `$KS_V2_COLORS` is set, it takes `colors.tsv` (or
+`colors.tsv.bak.20261104`) from `HKS_human_CHM13_v2` in the database registry and stops
+if the sha256 differs. The registry copy on the cluster gained four `strand` rows on
+2026-11-04, one of which gives `categorized` a second colour; the deposited file is
+`colors.tsv.bak.20261104` next to it.
 
 **Check (2026-11-30).** One rebuild at *k* = 31 with `build_ksweep.sh` and
 `EXTMEM=1` (karyoscope 2.3.0, hks 0.4.0, 16 threads): 29 min 51 s, peak RSS 32.3 GB
