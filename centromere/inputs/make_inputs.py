@@ -14,13 +14,18 @@ The two KaryoScope-archive rules that made them (2026-02-11), without Snakemake:
 
 Per sample, under RESULTS (the KaryoScope-archive results directory, v1 database KS_human_CHM13,
 pre-smoothing), it reads
-  <S>/KaryoScope/KS_human_CHM13/presmoothed/<S>.KS_human_CHM13.presmoothed.scaffold_stats.tsv
+  <S>/KaryoScope/KS_human_CHM13/presmoothed/<S>.KS_human_CHM13.presmoothed.scaffold_stats.tsv[.gz]
   <S>/assembly/combined/KaryoScope/KS_human_CHM13/<S>.assembly.KS_human_CHM13.region.presmoothed.scaffolded.binned{1000000,100000}.features.bed.gz
+
+The files of the 231 samples are committed in results/ in this layout (scaffold_stats.tsv gzipped):
+make_inputs.py results OUT_DIR.
 
 usage: make_inputs.py RESULTS OUT_DIR [--samples samples.txt] [--work DIR]
 """
 import argparse
+import gzip
 import os
+import shutil
 import subprocess
 import sys
 import types
@@ -49,10 +54,18 @@ def main():
                 f"{s}.assembly.{DB}.region.{SM}.scaffolded.binned{b}.features.bed.gz")
 
     stats = [f"{a.results}/{s}/KaryoScope/{DB}/{SM}/{s}.{DB}.{SM}.scaffold_stats.tsv" for s in samples]
-    missing = [p for s in samples for p in (region(s, 1000000), region(s, 100000))] + stats
+    missing = [p for s in samples for p in (region(s, 1000000), region(s, 100000))]
+    missing += [p for p in stats if not os.path.exists(p + ".gz")]
     missing = [p for p in missing if not os.path.exists(p)]
     if missing:
         sys.exit(f"{len(missing)} input files missing, e.g. {missing[0]}")
+    # scaffold_stats.tsv may be gzipped (as committed in results/); step 2 reads it as plain text
+    for i, p in enumerate(stats):
+        if not os.path.exists(p):
+            plain = work / os.path.basename(p)
+            with gzip.open(p + ".gz", "rb") as src, open(plain, "wb") as dst:
+                shutil.copyfileobj(src, dst)
+            stats[i] = str(plain)
 
     # Step 1: per-sample centromere intervals
     intervals = []

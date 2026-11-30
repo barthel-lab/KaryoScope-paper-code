@@ -84,6 +84,24 @@ versions that give the published counts are pinned in the environment file.
   `inputs/samples.txt` lists the 231 samples of the published files (the rule's sample list,
   recorded in the pipeline's Snakemake metadata). Run on 2026-11-29, step 1 gave the stored
   intervals for all 231 samples byte for byte and step 2 gave all 24 files byte for byte.
+
+  The per-sample inputs of the 231 samples are committed in `inputs/results/`, in the layout above
+  (2.8 MB: the 1 Mb and 100 kb binned region BEDs as stored, bgzipped, and `scaffold_stats.tsv`
+  gzipped; `inputs/results/SHA256SUMS`), so the 24 BEDs can be made again from the repository:
+
+  ```bash
+  cd inputs && (cd results && sha256sum -c --quiet SHA256SUMS) && python3 make_inputs.py results <out dir>
+  ```
+
+  The binned BEDs were made by the KaryoScope-archive pipeline (rule `bin_scaffolded_features_assembly`,
+  `bin_features.py -b <size>`) from the scaffolded presmoothed per-base region BED of each sample, with
+  the `bin_features.py` of 2026-02 (`vendored/KaryoScope-archive/bin_features.py`; the same code as
+  `revision/a2-k-sensitivity/step4/scripts/v1-region-rebuild/bin_features_feb2026.py`). The vendored copy
+  comes from the public KaryoScope-archive history (`4434885`) and `bin_features_feb2026.py` from the
+  pipeline's own history (`18dccc6`); the two histories are separate, and the code is identical. Checked
+  on HG00097: binning its per-base region BED with either reproduces the stored 100 kb and 1 Mb files byte
+  for byte, while the later versions (`ea5c2fe`, 2026-03, novel only above 50 %; `f15c29b`) change 24 and
+  14 lines.
 - **QC table**: `qc/tables/aggregate_qc_v4.curated.tsv`, one row per
   (sample, haplotype, chromosome, region, contig) with the per-region counts of
   each Flagger/NucFlag flag (`_n_Col`, `_n_Dup`, `_n_Err`, `_n_NNN`, `_n_COLLAPSE`,
