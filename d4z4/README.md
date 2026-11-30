@@ -23,11 +23,27 @@
 > submitted Fig. 4 is kept, and `figure_data.tsv` is unchanged. Extended Data Fig. 8 and
 > Supplementary Fig. 2 are unchanged (same SVG files, and the same PNG pixels as the submitted
 > files).
-> Two inputs of the figures are not in a public location: the HMM repeat counts
-> (`Hailey-notes/HPRC_chr4_counts.xlsx`) and the pLAM BLAST calls behind
-> `results/d4z4_array_coordinates.plam.tsv`. With them, `make_figures.py` run in
+> The HMM repeat counts (`Hailey-notes/HPRC_chr4_counts.xlsx`) and the pLAM calls behind
+> `results/d4z4_array_coordinates.plam.tsv` (the per-array table
+> `data/plam/d4z4_array_coordinates.plam.array_coords.tsv` and the BLAST hits
+> `data/plam/d4z4_seqs.plam.coordinates.array_coords.bed`) were made by Hailey Loucks (UCSC)
+> and are committed here, with their sha256 in `SHA256SUMS`. With them and the eight
+> KaryoScope BEDs, which `make_karyoscope_inputs.sh` makes from the public assemblies (see
+> [Inputs](#inputs)), `make_figures.py` run in
 > `environment/d4z4.yml` gives the same `figure_data.tsv` and the same drawn elements
 > and values as the submitted Fig. 4, Extended Data Fig. 8, and Supplementary Fig. 2.
+> The *k*-length and parameter sweeps (`revision/a2-k-sensitivity/step4/`,
+> `revision/a6-parameter-sweeps/d4z4/`) ran `analyze_d4z4_arrays.py` from HPRC-D4Z4
+> `e09c1d7` (30 April 2026, then the head of `master`), with the same one-line change
+> (`base_dir` read from `D4Z4_BASE_DIR`). `e09c1d7` is 30 commits before `77e804b`, and
+> `analyze_d4z4_arrays.py`, `extract_array_coordinates.py`, `create_d4z4_supp1.py`, and
+> `create_d4z4_supp2.py` are the same in both. The commits between them add the assembly
+> QC scripts (`d4z4_assembly_qc.py`, `d4z4_qc_sensitivity.py`,
+> `export_haplotype_classification.py`, `a067ea9`), the single-array rule of Fig. 4h in
+> `create_d4z4_figure.py` (two lines), the figure code (`make_figures.py`, `figure_*.py`,
+> `compare_figures.py`, and the two YAML files), `d4z4_intervening_sequences.py`,
+> drawing-style options in `plot_d4z4_arrays.py` (output unchanged without them), and
+> README changes (`git diff --stat e09c1d7 77e804b`: 19 files).
 >
 > **The revised manuscript reports the haplotypes that pass the array-focused assembly QC
 > filter** (209 chromosome 4 and 299 chromosome 10 haplotypes, see [Assembly QC](#assembly-qc)),
@@ -68,11 +84,13 @@ D4Z4 is a macrosatellite repeat array located at the subtelomeric regions of chr
 
 ```
 HPRC-D4Z4/
-├── data/                    # KaryoScope BED files (NOT in git, see below)
-│   └── plam/                # BLAST pLAM coordinates from Hailey Loucks (NOT in git)
-├── Hailey-notes/            # HMM repeat counts (HPRC_chr4_counts.xlsx) (NOT in git)
-├── results/                 # All outputs (NOT in git)
+├── data/                    # KaryoScope BED files (not in git, see Inputs)
+│   └── plam/                # pLAM BLAST hits and per-array pLAM table from Hailey Loucks (in git)
+├── Hailey-notes/            # HMM repeat counts from Hailey Loucks (HPRC_chr4_counts.xlsx, in git)
+├── SHA256SUMS               # sha256 of the three committed tables
+├── results/                 # All outputs (not in git)
 │   └── d4z4_assembly_qc/    # QC intervals, scenarios, cached QC BEDs
+├── make_karyoscope_inputs.sh       # 0. The KaryoScope BEDs of data/, from the HPRC Release 2 FASTAs
 ├── analyze_d4z4_arrays.py           # 1. Array calling and classification
 ├── extract_array_coordinates.py     # 2. Per-array coordinates + pLAM merge
 ├── d4z4_assembly_qc.py              # 3. Read-based assembly QC (downloads from HPRC S3)
@@ -89,17 +107,48 @@ HPRC-D4Z4/
 └── ...                              # Variability, population, summary and report scripts
 ```
 
-### Data not in git
+### Inputs
 
-Only `*.py`, `README.md`, and the pipeline diagram are tracked (see `.gitignore`). To run anything, link or copy these into this directory. On the TGen cluster the project directory is `$KS_PROJECTS/HPRC-D4Z4/` (`data/`, `Hailey-notes/`); outside it, ask the authors:
+The three tables from Hailey Loucks (UCSC), two for pLAM and one of HMM counts, are in git, with their sha256 in
+`SHA256SUMS`. The KaryoScope BEDs and the colour files are not: make or copy them into this
+directory (`.gitignore` keeps them, and `results/`, out of git).
 
-| Path | Contents | Used by |
-|------|----------|---------|
-| `data/pangenome.{chr4,chr10}.subtelo_q.KS_human_CHM13.presmoothed.{region,gene,repeat,subtelomeric}.bed` | KaryoScope annotations of the terminal 500 kb of each CM contig | `analyze_d4z4_arrays.py` |
-| `data/plam/d4z4_seqs.plam.coordinates.array_coords.bed` | BLAST pLAM hits (Hailey Loucks) | `extract_array_coordinates.py` |
-| `Hailey-notes/HPRC_chr4_counts.xlsx` | D4Z4 repeat counts from the HMM, chr4 | `create_d4z4_supp1.py`, `d4z4_qc_sensitivity.py` |
-| `KaryoScope/resources/KS_human_CHM13/KS_human_CHM13.{region,gene,repeat,subtelomeric}.colors.txt` | KaryoScope v1 colour files: copy them from `../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13/` in this repository | `plot_d4z4_arrays.py`, `make_figures.py` |
-| `aggregate_qc_v4.manual_curation.tsv` | Per-contig QC flag counts (rebuilt in `centromere/qc/`) | `d4z4_qc_sensitivity.py --aggregate` (optional) |
+| Path | Contents | Used by | Source |
+|---|---|---|---|
+| `data/pangenome.{chr4,chr10}.subtelo_q.KS_human_CHM13.presmoothed.{region,gene,repeat,subtelomeric}.bed` | KaryoScope annotations of the terminal 500 kb of each CM contig, in 100 bp bins | `analyze_d4z4_arrays.py` | `make_karyoscope_inputs.sh` (below); on the TGen cluster also `$KS_PROJECTS/HPRC-D4Z4/data/` |
+| `data/plam/d4z4_array_coordinates.plam.array_coords.tsv` | pLAM status of each array, from the BLAST hits | `extract_array_coordinates.py` | Hailey Loucks, in git |
+| `data/plam/d4z4_seqs.plam.coordinates.array_coords.bed` | BLAST pLAM hits (494: 67 `func_Plam`, 427 `nonfunc_Plam`), the hits behind the table above | no script | Hailey Loucks, in git |
+| `Hailey-notes/HPRC_chr4_counts.xlsx` | D4Z4 repeat counts from the HMM, chr4 | `create_d4z4_supp1.py`, `d4z4_qc_sensitivity.py`, `plot_hmm_correlation.py`, `make_figures.py` | Hailey Loucks, in git |
+| `KaryoScope/resources/KS_human_CHM13/KS_human_CHM13.{region,gene,repeat,subtelomeric}.colors.txt` | KaryoScope v1 colour files | `plot_d4z4_arrays.py`, `make_figures.py` | copy from `../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13/` |
+| `aggregate_qc_v4.manual_curation.tsv` | Per-contig QC flag counts | `d4z4_qc_sensitivity.py --aggregate` (optional) | rebuilt in `centromere/qc/` |
+
+To make the eight KaryoScope BEDs from the public HPRC Release 2 FASTAs (582 windows; about
+3 minutes of annotation with 16 threads, and 18 GB of memory):
+
+```bash
+KARYOSCOPE_DB_ROOT=<directory holding KS_human_CHM13> bash make_karyoscope_inputs.sh <work dir> data
+```
+
+It needs `samtools`, `python3`, and KaryoScope (v2.3.0 was used) with the v1 database
+`KS_human_CHM13` installed (see the repository README, Versions). The windows are listed in
+`../revision/a2-k-sensitivity/step4/results/d4z4_windows.tsv`: the last 500 kb of each chr4 and
+chr10 CM contig in forward orientation (the reverse-complemented contigs were left out of the
+published analysis). Each window is annotated with 100 more bases on its left, so that its first
+100 bp bin is labelled as in a whole-contig annotation, and binned with
+`../revision/a2-k-sensitivity/step4/scripts/v1-region-rebuild/bin_features_feb2026.py`
+(KaryoScope-archive `18dccc6`). The output is byte-identical to the files the published analysis
+read (checked 2026-11-30):
+
+| file | sha256 |
+|---|---|
+| `pangenome.chr4.subtelo_q.KS_human_CHM13.presmoothed.region.bed` | `e560a3a97cc5a81ce3c91d72e7b0ac49958351b5e3c3e2d8b0173507de164089` |
+| `pangenome.chr4.subtelo_q.KS_human_CHM13.presmoothed.gene.bed` | `23a98e0a744a632f2f4e1bd718b22bb7d3ff6c458cf9cca3e883f8a973aaf524` |
+| `pangenome.chr4.subtelo_q.KS_human_CHM13.presmoothed.repeat.bed` | `0b9ceea03b857f74b8b25a611f7bff2d8828e035087dd15b44db2e746de3aa0d` |
+| `pangenome.chr4.subtelo_q.KS_human_CHM13.presmoothed.subtelomeric.bed` | `953e0fcc6848bca49c407546dc736f5f2bd2331d5cde240a8ab034df966b5e60` |
+| `pangenome.chr10.subtelo_q.KS_human_CHM13.presmoothed.region.bed` | `66e8b4e79a13fd506adfcb4495a58732102578a6a6e6712bd37e55b79c2d8543` |
+| `pangenome.chr10.subtelo_q.KS_human_CHM13.presmoothed.gene.bed` | `c5235be763b6ccb3a2ce081fe76979e089debb6862d5dc399fb10ac60d0cfdfd` |
+| `pangenome.chr10.subtelo_q.KS_human_CHM13.presmoothed.repeat.bed` | `2125d0b49be0764c5acf329021c00d335caf0a564b973cec6c12e80efdc794f0` |
+| `pangenome.chr10.subtelo_q.KS_human_CHM13.presmoothed.subtelomeric.bed` | `c347d201c7f2c050dfc1e5bc3b05ff4d2e430db01534e8d50aea23967d163fb9` |
 
 The HMM-Flagger and NucFlag BEDs are public and are downloaded automatically by `d4z4_assembly_qc.py`.
 
@@ -108,6 +157,9 @@ The HMM-Flagger and NucFlag BEDs are public and are downloaded automatically by 
 ## Quick Start
 
 ```bash
+# 0. The eight KaryoScope BEDs -> data/ (see Inputs; or copy them there)
+KARYOSCOPE_DB_ROOT=<directory holding KS_human_CHM13> bash make_karyoscope_inputs.sh <work dir> data
+
 # 1. Call and classify arrays  -> results/d4z4_array_analysis.tsv, d4z4_array_summary.tsv
 python analyze_d4z4_arrays.py
 
@@ -136,7 +188,7 @@ python plot_d4z4_arrays.py --haplotypes 'chr4_hap1_HG01358#1#CM089053.1' --backg
 ## Manuscript Figures
 
 `make_figures.py` regenerates the three D4Z4 figures of the KaryoScope manuscript, panel letters
-and final layout included, from the files listed under "Data not in git" (step 1 and step 2
+and final layout included, from the files listed under [Inputs](#inputs) (step 1 and step 2
 outputs, the pLAM table and the HMM counts):
 
 | Manuscript | Old name in this repo | Panels | Output |
@@ -258,9 +310,9 @@ python make_figures.py --export 'HG00621#1#CM087849.1' 'HG00621#2#CM087863.1' --
   do not use either rule and are unchanged.
 - Haplotypes are contig IDs (`sample#hap#accession`) from `results/d4z4_array_analysis.tsv`.
 
-The KaryoScope BEDs in `data/` are symlinks into the cluster project directory. Off the cluster,
-point `inputs: bed_dir` and `colors_dir` in a copy of `figures_config.yaml` at the mounted
-directories. A missing or unreadable BED now stops the run with an error instead of drawing empty
+The KaryoScope BEDs are read from `data/` (`make_karyoscope_inputs.sh`, see [Inputs](#inputs)).
+To read them from somewhere else, point `inputs: bed_dir` and `colors_dir` in a copy of
+`figures_config.yaml` at those directories. A missing or unreadable BED now stops the run with an error instead of drawing empty
 tracks.
 
 ## Classification Pipeline (v4)

@@ -44,7 +44,7 @@ published results. The changes made to each directory are listed in its README.
 
 | directory | repository | commit | notes |
 |---|---|---|---|
-| `d4z4/` | barthel-lab/HPRC-D4Z4 | `77e804b`, figure code `52ed8cc` | heads of PR #1 (`figures/reproducible-layout`) and PR #2 (`nature/ed-spec`) |
+| `d4z4/` | barthel-lab/HPRC-D4Z4 | `77e804b`, figure code `52ed8cc` | heads of PR #1 (`figures/reproducible-layout`) and PR #2 (`nature/ed-spec`). The A2 and A6 D4Z4 sweeps ran `analyze_d4z4_arrays.py` from `e09c1d7`, which is the same file (see `d4z4/README.md`). The three tables from Hailey Loucks (pLAM BLAST hits, per-array pLAM table, HMM counts) are copies of the ones in the cluster project directory, sha256 in `d4z4/SHA256SUMS` |
 | `robs/` | barthel-lab/KaryoScope-ROBs | `1188850` | head of PR #2 (`nature/ed-spec`, on `fig5/assemble-panels`), with the configuration replaced by a template |
 | `centromere/scripts/` | barthel-lab/KaryoScope-analysis | `90e2874` | branch `pangenome_structure_V2`, `scripts/` only |
 | `centromere/qc/` | KaryoScope-archive `0bf3a7d` (`workflow/rules/pangenome.smk`, `get_regions.py`) and two files never committed (`aggregate_master_qc.py`, `aggregate_qc_v2.awk`) | n/a | originals in `centromere/qc/original/`. The runnable scripts were written for this repository and reproduce the original tables |

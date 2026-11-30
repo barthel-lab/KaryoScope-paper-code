@@ -21,8 +21,7 @@ result tables, but no sequence data.
 3. **Get the input data.** The inputs are public (T2T-CHM13v2.0, HG002 v1.1,
    HPRC Release 2, and its QC calls), except the three Robertsonian
    translocation cell-line assemblies, which are controlled-access (see
-   [Controlled-access data](#controlled-access-data)), and two D4Z4 inputs (see
-   `d4z4/README.md`).
+   [Controlled-access data](#controlled-access-data)).
 4. **Set the path variables** the scripts read (see [Paths](#paths)).
 
 Each directory has a README with its own run steps and inputs.
@@ -57,8 +56,9 @@ Supplementary.
 `illustrator/nature_ai_export.py`. The options used for each figure are listed
 in `illustrator/README.md`. The `.ai` files are not in this repository.
 ² See [Controlled-access data](#controlled-access-data) and `robs/README.md`.
-³ Two D4Z4 inputs (the HMM repeat counts and the pLAM BLAST table) are not
-public. See `d4z4/README.md`.
+³ `d4z4/make_karyoscope_inputs.sh` makes the KaryoScope BEDs from the public
+assemblies, and the pLAM and HMM tables from Hailey Loucks are in `d4z4/`. See
+`d4z4/README.md`.
 
 The analyses added during revision (A1–A7: runtime comparison, *k*-length,
 cross-genome, smoothing, divergence, parameter sweeps, and review checks) are
