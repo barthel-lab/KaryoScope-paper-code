@@ -278,6 +278,100 @@ rule figure2_benchmarking:
     """
 
 # ============================================================================
+# CHM13 truth sets (CHM13_rep.bed, CHM13_reg.bed) for the self-benchmark below.
+# Rules from KaryoScope-archive workflow/rules/resources.smk at 7c976e04 (unchanged in
+# its working tree); the script paths differ and the resources: directives are left out. Checked 2026-11-30: from fresh
+# downloads, every output is byte-identical to the file in the pipeline's
+# resources/KS_human_CHM13/ (see vendored/KaryoScope-archive/workflow/scripts/PROVENANCE.md).
+# ============================================================================
+
+rule get_fasta_CHM13:
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz"
+  shell:
+    "wget https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/analysis_set/chm13v2.0.fa.gz -O - | zcat | bgzip > {output}"
+
+rule index_CHM13:
+  input:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz"
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz.fai",
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz.gzi"
+  shell:
+    "samtools faidx {input}"
+
+rule get_repeatmasker_CHM13:
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.bed"
+  params:
+    bb=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.bb"
+  shell:
+    """
+    wget https://hgdownload.soe.ucsc.edu/gbdb/hs1/t2tRepeatMasker/chm13v2.0_rmsk.bb -O {params.bb}
+    bigBedToBed {params.bb} {output}
+    rm -f {params.bb}
+    """
+
+rule process_repeatmasker_CHM13:
+  input:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.bed"
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.processed.bed"
+  shell:
+    "python {SCRIPTS}/process_repeatmasker.py --input {input} --output {output}"
+
+rule sort_repeatmasker_CHM13:
+  input:
+    bed=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.processed.bed",
+    fai=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz.fai"
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.processed.sorted.bed"
+  shell:
+    "bedtools sort -i {input.bed} -g {input.fai} > {output}"
+
+rule merge_repeatmasker_CHM13:
+  input:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.processed.sorted.bed"
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.processed.sorted.merged.bed"
+  shell:
+    "python {SCRIPTS}/priority_merge.py --input {input} --order rRNA,scRNA,snRNA,srpRNA,tRNA,Satellite,RC,Retroposon,DNA,LTR,SINE,LINE,Simple_repeat,Low_complexity,Unknown --output {output}"
+
+rule get_repeat_featureset_CHM13:
+  input:
+    fai=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz.fai",
+    bed=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.RepeatMasker.processed.sorted.merged.bed"
+  output:
+    bed=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13_rep.bed",
+    priority=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13_rep.priority.txt"
+  shell:
+    "python {SCRIPTS}/get_repeat_featureset.py --input {input.bed} --lengths {input.fai} --output {output.bed} --priority {output.priority}"
+
+rule get_censat_CHM13:
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.censat.bed"
+  shell:
+    "wget https://raw.githubusercontent.com/hloucks/CenSatData/refs/heads/main/CHM13/chm13v2.0.cenSatv2.1.bed -O {output}"
+
+rule process_censat_CHM13:
+  input:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.censat.bed"
+  output:
+    Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.censat.processed.bed"
+  shell:
+    "python {SCRIPTS}/process_censat.py --input {input} --output {output}"
+
+rule get_region_featureset_CHM13:
+  input:
+    fai=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.fasta.gz.fai",
+    bed=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13.censat.processed.bed"
+  output:
+    bed=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13_reg.bed",
+    priority=Path(workflow.basedir)/"resources/KS_human_CHM13/CHM13_reg.priority.txt"
+  shell:
+    "python {SCRIPTS}/get_region_featureset.py --input {input.bed} --lengths {input.fai} --output {output.bed} --priority {output.priority}"
+
+# ============================================================================
 # CHM13 self-benchmark (sanity check: database vs. its own annotations)
 # ============================================================================
 
