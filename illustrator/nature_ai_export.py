@@ -311,6 +311,74 @@ def drop_zero_area_fills(doc):
     return removed
 
 
+NOVEL_MAX_WIDTH = 6     # source units; the karyotype tracks are 2.3 to 4.1 wide, the page background 612
+
+
+def novel_black(doc):
+    """--novel-black: paint the white track segments black. The karyotype views of the Illustrator
+    files draw novel positions (and assembly gaps) as white rectangles of the track's width, and
+    Fig. 1c draws them black. A segment is a rectangle filled white, alone in its path, and at most
+    NOVEL_MAX_WIDTH wide. The page background and every other white shape are wider and stay white.
+    Returns the number of rectangles changed."""
+    changed = 0
+    contents = {x for p in doc for x in p.get_contents()}
+    for xref in range(1, doc.xref_length()):
+        try:
+            if not doc.xref_is_stream(xref):
+                continue
+            sub = doc.xref_get_key(xref, "Subtype")[1]
+        except Exception:
+            continue
+        if xref not in contents and sub != "/Form":
+            continue
+        data = doc.xref_stream(xref)
+        if not data:
+            continue
+        edits, operands, start, path, path_start = [], [], None, [], None
+        fill, stack = None, []          # fill: (black, white) in the operator that set white, or None
+        for a, b, tok in _tokens(data):
+            if tok[:1] in b"+-.0123456789" and re.fullmatch(rb"[-+]?(\d+\.?\d*|\.\d+)", tok):
+                if start is None:
+                    start = a
+                operands.append(float(tok))
+                continue
+            if not re.fullmatch(rb"[A-Za-z'\"*]+", tok):
+                if start is None:
+                    start = a
+                operands.append(None)
+                continue
+            if tok == b"q":
+                stack.append(fill)
+            elif tok == b"Q":
+                fill = stack.pop() if stack else None
+            elif tok in (b"rg", b"sc", b"scn"):     # sc/scn: three components, an RGB colour space
+                fill = (b"0 0 0 " + tok, b"1 1 1 " + tok) if operands == [1.0, 1.0, 1.0] else None
+            elif tok == b"g":
+                fill = (b"0 g", b"1 g") if operands == [1.0] else None
+            elif tok in (b"k", b"cs"):
+                fill = None
+            elif tok in PATH_OPS:
+                if path_start is None:
+                    path_start = start if start is not None else a
+                path.append((tok, operands))
+            elif tok in PAINT_OPS:
+                if (fill and tok in (b"f", b"F", b"f*") and len(path) == 1 and path[0][0] == b"re"
+                        and len(path[0][1]) == 4 and None not in path[0][1]
+                        and 0 < abs(path[0][1][2]) <= NOVEL_MAX_WIDTH and path[0][1][3] != 0):
+                    edits.append((path_start, b, fill))
+                path, path_start = [], None
+            operands, start = [], None
+        if edits:
+            out, last = [], 0
+            for a, b, white in edits:
+                out += [data[last:a], white[0], b" ", data[a:b], b" ", white[1], b" "]
+                last = b
+            out.append(data[last:])
+            doc.update_stream(xref, b"".join(out))
+            changed += len(edits)
+    return changed
+
+
 def tidy_leaders(page, spans_, faces):
     """--tidy-leaders: in the hierarchy trees, start every dotted leader the same distance after its
     label (the generator placed them by an estimated text width, and renamed labels differ in length).
@@ -461,6 +529,8 @@ def main():
                     help="move these legend entries (the label as printed, and the swatch at its left) "
                          "DX_MM to the right at final size, to make room for longer names in the "
                          "column before them. Needs --arial")
+    ap.add_argument("--novel-black", action="store_true",
+                    help="paint the white segments of the karyotype tracks (novel positions and assembly gaps) black, as in Fig. 1c")
     ap.add_argument("--arial", action="store_true",
                     help="set all remaining text that is not Arial again in embedded Arial "
                          "(same origin, size, colour and direction)")
@@ -675,6 +745,8 @@ def main():
         clip = content_rect(page)
         scale = min(a.width_mm * MM / clip.width, a.height_mm * MM / clip.height)
 
+    blackened = novel_black(doc) if a.novel_black else 0
+
     # RGB TIFF at 300 ppi, alpha flattened onto white. Render before set_cropbox(): after it, page
     # coordinates are relative to the crop box, and `clip` would cut off the top and left edges.
     out = Path(a.out)
@@ -707,6 +779,7 @@ def main():
           + (f"; labels renamed: {len(renamed)}" if a.arial and (a.rename or a.display_names) else "")
           + (f"; leaders set again: {tidied[0]}, bars moved: {tidied[1]}, "
              f"zero-area fills removed: {tidied[2]}" if a.arial and a.tidy_leaders else "")
+          + (f"; novel segments painted black: {blackened}" if a.novel_black else "")
           + (f"; hidden layers removed: {', '.join(hidden)}" if hidden else ""))
     if sizes:
         print(f"  text at final size: {min(sizes)}-{max(sizes)} pt; "

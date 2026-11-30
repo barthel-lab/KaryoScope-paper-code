@@ -107,6 +107,11 @@ text again, so `nature_ai_export.py` can print the same names without the `.ai` 
   The value is the database vocabulary of the figure (v1 for Fig. 5, v2 for the HG002 figures).
 - `--no-multigroup`: drops "(multigroup)" after the k-mer count of parent rows in the trees.
 - `--rename OLD=NEW` (repeatable): for text that is not a bare label (callouts, axis titles).
+- `--novel-black`: paints the white segments of the karyotype tracks black. The Illustrator views draw novel
+  positions (*k*-mers absent from the database) and assembly gaps white, and Fig. 1c draws them black. A segment
+  is a rectangle filled white, alone in its path, and at most 6 source units wide (the tracks are 2.3 to 4.1 wide).
+  The page background and all other white shapes stay white. Used for ED Figs. 1 to 3 and Supp. Fig. 1
+  (12, 14, 1,238, and 1,548 segments).
 - `--tidy-leaders`: sets every dotted leader of the hierarchy trees again, starting 0.4 of the text
   size after its label. The trees were drawn with an estimated text width, so the gap varied, and
   renamed labels differ in length. It also removes the zero-area fills of the artwork: Illustrator
@@ -122,11 +127,11 @@ text again, so `nature_ai_export.py` can print the same names without the `.ai` 
 
 ```bash
 python illustrator/nature_ai_export.py illustrator/sources/supfig1.ai ED_Fig1 --min-pt 5 --max-pt 7 --arial \
-    --display-names v2 --no-multigroup --tidy-leaders
+    --display-names v2 --no-multigroup --tidy-leaders --novel-black
 python illustrator/nature_ai_export.py supfig2.rgb.pdf ED_Fig2 --max-pt 7 --arial \
-    --display-names v2 --no-multigroup --tidy-leaders
+    --display-names v2 --no-multigroup --tidy-leaders --novel-black
 python illustrator/nature_ai_export.py supfig3.rgb.pdf ED_Fig3 --max-pt 7 --arial \
-    --display-names v2 --no-multigroup --tidy-leaders \
+    --display-names v2 --no-multigroup --tidy-leaders --novel-black \
     --rename "p arm telomere (subtelomere featureset)=p arm telomere (subtelomeric feature set)" \
     --rename "q arm telomere (subtelomere featureset)=q arm telomere (subtelomeric feature set)"
 python illustrator/nature_ai_export.py illustrator/sources/HPRC_cent_analysis.v2_tpo.YC.ai Fig5 \
@@ -135,7 +140,7 @@ python illustrator/nature_ai_export.py illustrator/sources/HPRC_cent_analysis.v2
     --rename "chr12: dup asat1=chr12: dup aSat" --rename "Hsat1A=HSat1A" --rename "Hsat3=HSat3" \
     --sort-key "centromeric,aSat,aSat HOR,active HOR,divergent HOR,inactive HOR,monomeric,bSat,cenSat,ct,gSat;HSat,HSat1,HSat1A,HSat1B,HSat2,HSat3,rDNA,arm,p arm,q arm" \
     --shift-key "HSat,HSat1,HSat1A,HSat1B,HSat2,HSat3,rDNA,arm,p arm,q arm:3"
-python illustrator/nature_ai_export.py supfig4.rgb.pdf SuppFig1_export --arial --display-names v2 \
+python illustrator/nature_ai_export.py supfig4.rgb.pdf SuppFig1_export --arial --display-names v2 --novel-black \
     --rename "p arm telomere (satellite featureset)=p arm telomere (region feature set)" \
     --rename "q arm telomere (satellite featureset)=q arm telomere (region feature set)"
 python illustrator/keep_panel_a.py SuppFig1_export.pdf SuppFig1
