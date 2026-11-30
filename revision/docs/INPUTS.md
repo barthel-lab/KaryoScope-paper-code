@@ -30,8 +30,8 @@ region set at other *k* per `a2-k-sensitivity/step4/RESULTS.md`.
 
 | what | where |
 |---|---|
-| HG002 v1.1, both haplotypes and combined diploid | `$KS_PROJECTS/` — see the per-script paths |
-| T2T-CHM13v2.0 | as above |
+| HG002 v1.1, both haplotypes and combined diploid | `$KS_REFERENCES/HG002/` — see the per-script paths; public sources in the repository README, Paths |
+| T2T-CHM13v2.0 | `$KS_REFERENCES/CHM13v2/`, as above |
 | the three Robertsonian samples (GM03417, GM03786, GM04890) | `$KS_GUARRACINO/ks-robs/results/<sample>/assembly/haplotype{1,2}/` |
 | HPRC Release 2 pangenome | per-chromosome extracts, below |
 

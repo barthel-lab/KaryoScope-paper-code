@@ -131,6 +131,17 @@ variables. Shell scripts stop with a message if one is unset.
 | `KS_ISCN_SRC` | `vendored/KaryoScope-ISCN/src` |
 | `D4Z4_BASE_DIR` | the D4Z4 working directory (default `.`) |
 
+The files under `$KS_REFERENCES` are public downloads (checked 2026-11-30 by sha256 of the
+decompressed sequence):
+
+| file the scripts read | public source |
+|---|---|
+| `CHM13v2/chm13v2.0.fasta` | `https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/CHM13/assemblies/analysis_set/chm13v2.0.fa.gz` (decompressed) |
+| `HG002/hg002v1.1.fasta.gz` | `https://s3-us-west-2.amazonaws.com/human-pangenomics/T2T/HG002/assemblies/hg002v1.1.fasta.gz` (same file) |
+| `HG002/hg002v1.1_{PATERNAL,MATERNAL}.fasta.gz` | `hg002v1.1.{pat,mat}.fasta.gz` in the same directory (same sequence) |
+| `HG002/hg002v1.1_{hap1,hap2}.fasta.gz` | `hg002v1.1.{pat,mat}.fasta.gz` with the contig suffix renamed: `zcat hg002v1.1.pat.fasta.gz \| sed 's/_PATERNAL$/_hap1/' \| bgzip` (and `_MATERNAL` to `_hap2`) |
+| `pangenome/release2/<name>.fa.gz` | HPRC Release 2, `s3://human-pangenomics/working/HPRC/<sample>/assemblies/release2/<name>.fa.gz`, listed in `data_tables/assemblies_release2_v1.0.index.csv` of `human-pangenomics/hprc_intermediate_assembly` |
+
 ## Citation and licence
 
 Cite the manuscript (see `CITATION.cff`). The code is licensed GPL-3.0-or-later
