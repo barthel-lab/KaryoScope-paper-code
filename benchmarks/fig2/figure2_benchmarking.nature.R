@@ -167,21 +167,13 @@ RM_PREDICTION_ORDER <- c(
   "novel"
 )
 
-# Truth axis: leaf nodes only, DFS order
+# Truth axis: leaf nodes only, DFS order (the bars of panel a and the rows of panel b)
 RM_TRUTH_ORDER <- c(
   "rRNA", "scRNA", "snRNA", "srpRNA", "tRNA",
   "LINE", "Retroposon", "SINE", "LTR",
   "DNA", "RC",
   "Unknown",
   "tandem_repeat",
-  "nonrepeat"
-)
-
-# Panel A: truth order by genome abundance (for stacked bars)
-RM_TRUTH_ORDER_ABUNDANCE <- c(
-  "LINE", "SINE", "LTR", "DNA", "tandem_repeat", "RC", "Retroposon",
-  "rRNA", "snRNA", "scRNA", "srpRNA", "tRNA",
-  "Unknown",
   "nonrepeat"
 )
 
@@ -361,9 +353,9 @@ build_panel_A <- function(rm_data, stage_filter = "smoothed") {
     group_by(haplotype, truth) %>%
     mutate(total_bp = sum(bp), pct = bp / total_bp) %>%
     ungroup() %>%
-    filter(truth %in% RM_TRUTH_ORDER_ABUNDANCE) %>%
+    filter(truth %in% RM_TRUTH_ORDER) %>%
     mutate(
-      truth = factor(truth, levels = rev(RM_TRUTH_ORDER_ABUNDANCE)),
+      truth = factor(truth, levels = rev(RM_TRUTH_ORDER)),
       compat_display = factor(compat_display, levels = names(rm_compat_colours))
     )
 

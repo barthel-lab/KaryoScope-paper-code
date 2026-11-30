@@ -112,10 +112,12 @@ classify_cs_compat <- function(compatibility) {
 
 # -- Label orders -------------------------------------------------------------
 
+# Truth axis: leaf nodes in hierarchy order, as in Fig. 2 (the bars of panel a and the rows of panel b)
 RM_TRUTH_ORDER <- c(
-  "LINE", "SINE", "LTR", "DNA", "tandem_repeat", "RC", "Retroposon",
-  "rRNA", "snRNA", "scRNA", "srpRNA", "tRNA",
-  "Unknown", "nonrepeat"
+  "rRNA", "scRNA", "snRNA", "srpRNA", "tRNA",
+  "LINE", "Retroposon", "SINE", "LTR",
+  "DNA", "RC",
+  "Unknown", "tandem_repeat", "nonrepeat"
 )
 
 RM_PREDICTION_ORDER <- c(
