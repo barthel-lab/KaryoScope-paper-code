@@ -99,17 +99,32 @@ H=../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13_v2
 env -u R_LIBS_USER Rscript edfig5/supplementary_CHM13_benchmarking.nature.R \
     --rm edfig5/data/CHM13.hap1.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
     --cs edfig5/data/CHM13.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
-    --hierarchy $H --outdir out/edfig5
+    --hierarchy $H --outdir out/edfig5 --display-names
 D=fig2/data/HG002
 env -u R_LIBS_USER Rscript fig2/figure2_benchmarking.nature.R \
     --rm_hap1 $D.hap1.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
     --rm_hap2 $D.hap2.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
     --cs_hap1 $D.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
     --cs_hap2 $D.hap2.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
-    --hierarchy $H --outdir out/fig2
+    --hierarchy $H --outdir out/fig2 --display-names
 ```
 
-Check: `pdftotext -raw` of the two PDFs gives the same words as the submitted
+With `--display-names` both scripts print the feature labels by their display names
+(`common/display_names.py`, vocabulary `v2`): the bar rows, the matrix rows and columns, and the
+Fig. 2 hierarchy-bracket labels, for example `active_hor` as "active HOR", `mixedAlpha` as
+"mixed aSat", `Class_I_Retrotransposition` as "Class I Retrotransposition". R reads the table as
+`common/display_names.v2.tsv`, which `python common/display_names.py --tsv v2` writes (regenerate
+it after changing `display_names.py`). The two hierarchy parents that have no entry in the table,
+`repeat` and `RNA`, print as they are, and the script lists them at the end of its log. In Fig. 2
+the option also sets bracket labels of one bracket row that would overlap (`Class I
+Retrotransposition` and `Class II DNA Transposition`) on successive lines under that row. The
+bracket panels are therefore taller, and the row of matrices has relative height 1.75 instead of
+1.45 (bar charts 1), so that the matrix cells keep about their size. The plotted data, the cell labels,
+the page size and the text sizes are unchanged. Without the option the scripts draw the figures as
+before (checked on Linux: the same PNG bytes, and the same PDF text, positions and sizes).
+The commands above use the option; drop it to draw the submitted figures.
+
+Check (without `--display-names`): `pdftotext -raw` of the two PDFs gives the same words as the submitted
 `Fig2.pdf` (583) and `ED_Fig5.pdf` (495). On Linux the positions differ by the
 `cairo_pdf` glyph spacing described below.
 

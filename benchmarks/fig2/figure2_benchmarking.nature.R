@@ -40,7 +40,10 @@ option_list <- list(
   make_option("--hierarchy", type = "character",
               help = "KaryoScope hierarchy file (feature_set, child, parent)"),
   make_option("--outdir", type = "character", default = "main",
-              help = "Output directory for figures [default: %default]")
+              help = "Output directory for figures [default: %default]"),
+  make_option("--display-names", action = "store_true", default = FALSE, dest = "display_names",
+              help = paste("Print feature labels by their display names (common/display_names.py) and",
+                           "set hierarchy-bracket labels that would overlap on separate lines"))
 )
 
 opt <- parse_args(OptionParser(option_list = option_list))
@@ -57,8 +60,20 @@ CS_CONTRAST_HAP1 <- opt[["cs_hap1"]]
 CS_CONTRAST_HAP2 <- opt[["cs_hap2"]]
 HIERARCHY_FILE   <- opt[["hierarchy"]]
 OUT_DIR          <- opt[["outdir"]]
+DISPLAY_NAMES    <- isTRUE(opt[["display_names"]])
 
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
+
+# --display-names: LAB maps each printed feature label to its display name (the table of
+# common/display_names.py, as common/display_names.v2.tsv). Without it LAB is the identity and the
+# label scales are left as they were.
+LAB <- identity
+if (DISPLAY_NAMES) {
+  COMMON_DIR <- file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE),
+                                                                           value = TRUE)))), "..", "..", "common")
+  source(file.path(COMMON_DIR, "display_names.R"))
+  LAB <- display_name_function(file.path(COMMON_DIR, "display_names.v2.tsv"))
+}
 
 
 # -- Nature Biotech theme ----------------------------------------------------
@@ -305,6 +320,74 @@ build_bracket_plot <- function(bracket_data, n_labels, label_size = 1.8) {
     )
 }
 
+# --display-names: bracket labels that do not overlap. Each label is centred under its bracket and
+# printed by its display name. Labels of one bracket row that would run into each other go on
+# successive text lines under that row (first line that is free, left to right). The test uses
+# the label's Arial width at the label size and a lower bound on the width of one matrix column
+# (BRACKET_MIN_COLUMN_PT; the columns of b and d are about 7 and 5.4 pt wide), so it errs towards
+# an extra line. y runs downwards from the top bracket row (0); one y unit is BRACKET_PT_PER_UNIT
+# points, the bracket panel being given an absolute height (the matrix above takes the rest).
+BRACKET_LABEL_SIZE    <- 1.8   # mm, as build_bracket_plot (5.1 pt)
+BRACKET_MIN_COLUMN_PT <- 4.5
+BRACKET_PT_PER_UNIT   <- 6.4   # about the size of one y unit in the published panel b
+BRACKET_LINE          <- 0.95  # between two text lines of one row (6.1 pt)
+BRACKET_LABEL_DROP    <- 0.5   # from a bracket to its first text line
+BRACKET_ROW_GAP       <- 0.9   # from a row's last text line to the next bracket
+BRACKET_TOP_PAD       <- 0.5
+BRACKET_BOTTOM_PAD    <- 0.55
+
+layout_bracket_labels <- function(bracket_data) {
+  pt <- BRACKET_LABEL_SIZE * .pt
+  bd <- bracket_data %>%
+    mutate(label = LAB(node), centre = (xmin + xmax) / 2,
+           half = systemfonts::string_width(label, family = "Arial", size = pt, res = 72) /
+             BRACKET_MIN_COLUMN_PT / 2 + 0.3) %>%
+    arrange(depth, xmin)
+  bd$line <- NA_integer_
+  for (d in unique(bd$depth)) {
+    ends <- numeric()
+    for (i in which(bd$depth == d)) {
+      k <- which(bd$centre[i] - bd$half[i] > ends)[1]
+      if (is.na(k)) k <- length(ends) + 1
+      ends[k] <- bd$centre[i] + bd$half[i]
+      bd$line[i] <- k
+    }
+  }
+  rows <- bd %>% group_by(depth) %>% summarise(n_lines = max(line), .groups = "drop") %>% arrange(depth)
+  rows$bracket_y <- 0
+  for (r in seq_len(nrow(rows))[-1]) {
+    rows$bracket_y[r] <- rows$bracket_y[r - 1] - BRACKET_LABEL_DROP -
+      (rows$n_lines[r - 1] - 1) * BRACKET_LINE - BRACKET_ROW_GAP
+  }
+  bd <- bd %>% left_join(rows, by = "depth") %>%
+    mutate(y = bracket_y, label_y = bracket_y - BRACKET_LABEL_DROP - (line - 1) * BRACKET_LINE)
+  list(data = bd, bottom = min(bd$label_y) - BRACKET_BOTTOM_PAD)
+}
+
+# The bracket panel of --display-names. `bottom` sets the lower y limit, so that both matrices'
+# bracket panels use the same scale (the deeper of the two layouts).
+build_bracket_plot_display <- function(layout, n_labels, bottom = layout$bottom) {
+  bd <- layout$data
+  ggplot(bd) +
+    geom_segment(aes(x = xmin - 0.4, xend = xmax + 0.4, y = y, yend = y),
+                 linewidth = 0.2, color = "grey40") +
+    geom_segment(aes(x = xmin - 0.4, xend = xmin - 0.4, y = y, yend = y + 0.15),
+                 linewidth = 0.2, color = "grey40") +
+    geom_segment(aes(x = xmax + 0.4, xend = xmax + 0.4, y = y, yend = y + 0.15),
+                 linewidth = 0.2, color = "grey40") +
+    geom_text(aes(x = centre, y = label_y, label = label),
+              size = BRACKET_LABEL_SIZE, color = "grey30", family = "Arial") +
+    scale_x_continuous(limits = c(0.5, n_labels + 0.5), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(bottom, BRACKET_TOP_PAD), expand = c(0, 0)) +
+    labs(x = "KaryoScope prediction") +
+    coord_cartesian(clip = "off") +
+    theme_void() +
+    theme(
+      axis.title.x = element_text(size = 7, family = "Arial", margin = margin(t = 2)),
+      plot.margin = margin(0, 2, 2, 2, unit = "mm")
+    )
+}
+
 
 # -- Load data ---------------------------------------------------------------
 
@@ -378,7 +461,8 @@ build_panel_A <- function(rm_data, stage_filter = "smoothed") {
     labs(x = "Fraction of annotated bases", y = NULL) +
     theme_natbiotech() +
     theme(legend.position = "bottom", axis.text.y = element_text(size = rel(0.9)),
-          panel.spacing = unit(4, "mm"))
+          panel.spacing = unit(4, "mm")) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 }
 
 
@@ -413,7 +497,8 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top",
           axis.text.y = element_text(size = rel(0.9)), panel.spacing = unit(4, "mm")) +
-    guides(fill = guide_legend(nrow = 3))
+    guides(fill = guide_legend(nrow = 3)) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 }
 
 
@@ -423,7 +508,8 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
 
 build_confusion_matrix <- function(data, truth_order, prediction_order,
                                    parent_map = NULL,
-                                   stage_filter = "smoothed", title = "") {
+                                   stage_filter = "smoothed", title = "",
+                                   bracket_bottom = NULL) {
   agg_data <- data %>%
     filter(stage == stage_filter) %>%
     group_by(truth, prediction) %>%
@@ -458,7 +544,7 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
     ) +
     scale_x_continuous(
       breaks = seq_along(pred_labels),
-      labels = pred_labels,
+      labels = LAB(pred_labels),
       limits = c(0.5, n_pred + 0.5),
       expand = c(0, 0)
     ) +
@@ -471,14 +557,25 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       panel.border = element_rect(fill = NA, colour = "grey70", linewidth = 0.3),
       plot.title = element_text(size = rel(1), hjust = 0.5),
       plot.margin = margin(2, 2, 0, 2, unit = "mm")
-    )
+    ) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 
   if (!is.null(parent_map)) {
     bracket_data <- compute_brackets(pred_labels, parent_map)
-    p_brackets <- build_bracket_plot(bracket_data, n_pred)
+    p_brackets <- if (DISPLAY_NAMES) {
+      layout <- layout_bracket_labels(bracket_data)
+      bracket_bottom <- bracket_bottom %||% layout$bottom
+      build_bracket_plot_display(layout, n_pred, bottom = bracket_bottom)
+    } else {
+      build_bracket_plot(bracket_data, n_pred)
+    }
 
     combined <- p_heat / p_brackets +
-      plot_layout(heights = c(5, 2))
+      plot_layout(heights = if (DISPLAY_NAMES) {
+        unit(c(1, (BRACKET_TOP_PAD - bracket_bottom) * BRACKET_PT_PER_UNIT), c("null", "pt"))
+      } else {
+        c(5, 2)
+      })
 
     return(combined)
   }
@@ -495,14 +592,35 @@ message("Building panels...")
 
 pA <- build_panel_A(rm_data, "smoothed")
 pB <- build_panel_B(cs_data, "smoothed")
+
+# --display-names: both bracket panels get the y range of the deeper layout, so that the two
+# matrices keep the same height. The bracket panels are taller than in the published figure (the
+# staggered labels), so the row of matrices gets FIG2_MATRIX_ROW_HEIGHT instead of 1.45 and its
+# cells keep about their published size.
+FIG2_MATRIX_ROW_HEIGHT <- 1.45
+bracket_bottom <- NULL
+if (DISPLAY_NAMES) {
+  visible_predictions <- function(data, order) {
+    intersect(order, unique(data$prediction[data$stage == "smoothed"]))
+  }
+  bracket_bottom <- min(
+    layout_bracket_labels(compute_brackets(visible_predictions(rm_data, RM_PREDICTION_ORDER),
+                                           repeat_parents))$bottom,
+    layout_bracket_labels(compute_brackets(visible_predictions(cs_data, CENSAT_PREDICTION_ORDER),
+                                           region_parents))$bottom)
+  FIG2_MATRIX_ROW_HEIGHT <- 1.75
+}
+
 pC <- build_confusion_matrix(rm_data, RM_TRUTH_ORDER, RM_PREDICTION_ORDER,
                               parent_map = repeat_parents,
                               stage_filter = "smoothed",
-                              title = "RepeatMasker")
+                              title = "RepeatMasker",
+                              bracket_bottom = bracket_bottom)
 pD <- build_confusion_matrix(cs_data, CENSAT_LEAF_ORDER, CENSAT_PREDICTION_ORDER,
                               parent_map = region_parents,
                               stage_filter = "smoothed",
-                              title = "CenSat")
+                              title = "CenSat",
+                              bracket_bottom = bracket_bottom)
 
 # Bar charts across the top, confusion matrices below: a = RepeatMasker bars, b = RepeatMasker
 # matrix, c = CenSat bars, d = CenSat matrix (the published Fig. 2 layout).
@@ -512,7 +630,7 @@ figure2 <- (
     (wrap_elements(full = pC) + labs(tag = "b") + tag_theme |
        wrap_elements(full = pD) + labs(tag = "d") + tag_theme)
 ) +
-  plot_layout(heights = c(1, 1.45))
+  plot_layout(heights = c(1, FIG2_MATRIX_ROW_HEIGHT))
 
 
 # -- Save outputs ------------------------------------------------------------
@@ -550,6 +668,10 @@ ggsave(file.path(OUT_DIR, "figure2D_confusion_censat.pdf"),
        pD, width = 130, height = 130, units = "mm", device = cairo_pdf)
 
 message("Done! Figures saved to: ", OUT_DIR)
+if (DISPLAY_NAMES && length(DISPLAY_NAMES_UNLISTED)) {
+  message("Not in common/display_names.v2.tsv (printed with underscores as spaces): ",
+          paste(sort(DISPLAY_NAMES_UNLISTED), collapse = ", "))
+}
 
 
 # ============================================================================

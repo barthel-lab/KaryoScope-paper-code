@@ -18,6 +18,8 @@ Code shared by the figure scripts of several analyses.
   acrocentric tree); the catch-all and "novel" entries stay last. `display_text` rewrites a printed phrase (its feature
   labels as display names, beta-satellite as bSat). `shared_parent_name` names a swatch several parents
   share: the deepest of them in the v1 hierarchy, the root excluded ("acrocentric").
+  `python display_names.py --tsv v2` prints the table (label, display name) as a TSV;
+  `display_names.v2.tsv` is that output, which the R scripts read through `display_names.R`.
 - `karyoscope_feature_name_mapping.tsv`: the v1 label of every feature and its v2 label. Every pair
   gets one display name in `display_names.py` (v1 `noncentromeric_specific` is v2 `rDNA` and prints
   "rDNA").
@@ -26,9 +28,11 @@ Code shared by the figure scripts of several analyses.
 |---|---|---|
 | Fig. 1b (tree) | `hg002/scripts/draw_fig1_trees.py` | `--display-names --no-multigroup` (`--parent-bars thin` is an alternative) |
 | Fig. 1c (colour key) | `vendored/KaryoScope-ISCN/KaryoScope_assembly_figure.py` | `display_names: true` in `hg002/conf/hg002.yaml` (applied before `--key-merge-colours`, `--key-label`) |
+| Fig. 2 | `benchmarks/fig2/figure2_benchmarking.nature.R` | `--display-names` (also stacks overlapping hierarchy-bracket labels) |
 | Fig. 3 | `vendored/KaryoScope-ISCN/KaryoScope_assembly_contig_zoom_plot.py` | `--display-names` (`stacked_args: {display_names: true}` in the configuration) |
 | Fig. 4, ED Fig. 8, Supp. Fig. 2 | `d4z4/make_figures.py` | `--display-names` (legends, "Other Elements" key, ED Fig. 8a schematic) |
 | ED Fig. 4 | `revision/a3-cross-genome/figure/make_build_figure.py` | `--display-names` |
+| ED Fig. 5 | `benchmarks/edfig5/supplementary_CHM13_benchmarking.nature.R` | `--display-names` |
 | ED Fig. 7 | `robs/scripts/figure5_assemble.py` | `--display-names` |
 
 The documented commands (READMEs, `hg002/conf/hg002.yaml`, `robs/conf/config.template.yaml`) use the

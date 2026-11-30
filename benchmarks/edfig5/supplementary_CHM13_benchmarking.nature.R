@@ -34,7 +34,9 @@ option_list <- list(
   make_option("--hierarchy", type = "character",
               help = "KaryoScope hierarchy file"),
   make_option("--outdir", type = "character", default = "main",
-              help = "Output directory [default: %default]")
+              help = "Output directory [default: %default]"),
+  make_option("--display-names", action = "store_true", default = FALSE, dest = "display_names",
+              help = "Print feature labels by their display names (common/display_names.py)")
 )
 
 opt <- parse_args(OptionParser(option_list = option_list))
@@ -47,6 +49,17 @@ if (length(missing) > 0) {
 
 OUT_DIR <- opt[["outdir"]]
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
+DISPLAY_NAMES <- isTRUE(opt[["display_names"]])
+
+# --display-names: LAB maps each printed feature label to its display name (the table of
+# common/display_names.py, as common/display_names.v2.tsv). Without it the label scales are left
+# as they were.
+if (DISPLAY_NAMES) {
+  COMMON_DIR <- file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE),
+                                                                           value = TRUE)))), "..", "..", "common")
+  source(file.path(COMMON_DIR, "display_names.R"))
+  LAB <- display_name_function(file.path(COMMON_DIR, "display_names.v2.tsv"))
+}
 
 
 # -- Theme and palettes -------------------------------------------------------
@@ -202,7 +215,8 @@ build_panel_A <- function(data, stage_filter = "smoothed") {
     scale_fill_manual(values = rm_compat_colours, name = "Concordance") +
     labs(x = "Fraction of annotated bases", y = NULL, title = "RepeatMasker") +
     theme_natbiotech() +
-    theme(legend.position = "bottom")
+    theme(legend.position = "bottom") +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 }
 
 
@@ -230,7 +244,8 @@ build_panel_B <- function(data, stage_filter = "smoothed") {
     labs(x = "Fraction of annotated bases", y = NULL, title = "CenSat") +
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top") +
-    guides(fill = guide_legend(nrow = 3))
+    guides(fill = guide_legend(nrow = 3)) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 }
 
 
@@ -274,7 +289,8 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       legend.position = "bottom",
       legend.key.width = unit(8, "mm"), legend.key.height = unit(2, "mm"),
       plot.title = element_text(size = rel(1), hjust = 0.5)
-    )
+    ) +
+    if (DISPLAY_NAMES) list(scale_x_discrete(labels = LAB), scale_y_discrete(labels = LAB))
 }
 
 
@@ -325,3 +341,7 @@ ggsave(file.path(OUT_DIR, "supplementary_CHM13_benchmarking.png"),
        figure, width = 183, height = FIG_HEIGHT_MM, units = "mm", dpi = 600)
 
 message("Done! Figures saved to: ", OUT_DIR)
+if (DISPLAY_NAMES && length(DISPLAY_NAMES_UNLISTED)) {
+  message("Not in common/display_names.v2.tsv (printed with underscores as spaces): ",
+          paste(sort(DISPLAY_NAMES_UNLISTED), collapse = ", "))
+}
