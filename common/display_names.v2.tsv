@@ -1,0 +1,60 @@
+label	display_name
+active_hor	active HOR
+hor	inactive HOR
+dhor	divergent HOR
+mon	monomeric
+mixedAlpha	mixed aSat
+aSat	aSat
+alpha_hor	aSat HOR
+bSat	bSat
+gSat	gSat
+cenSat	cenSat
+ct	ct
+HSat	HSat
+HSat1	HSat1
+HSat1A	HSat1A
+HSat1B	HSat1B
+HSat2	HSat2
+HSat3	HSat3
+rDNA	rDNA
+p_arm	p arm
+q_arm	q arm
+arm	arm
+centromeric	centromeric
+canonical_telomere	canonical telomere
+noncanonical_telomere	noncanonical telomere
+telomere_like	telomere-like
+cen_gap	centromere gap
+nonsubtelomeric	nonsubtelomeric
+nonrepeat	nonrepeat
+nonacrocentric	nonacrocentric
+Class_I_Retrotransposition	Class I Retrotransposition
+Class_II_DNA_Transposition	Class II DNA Transposition
+Transposable_Element	Transposable Element
+Interspersed_Repeat	Interspersed Repeat
+LINE-dependent_Retroposon	LINE-dependent Retroposon
+tandem_repeat	tandem repeat
+Simple_repeat	Simple repeat
+Low_complexity	Low complexity
+LINE	LINE
+SINE	SINE
+LTR	LTR
+DNA	DNA
+RC	RC
+Retroposon	Retroposon
+rRNA	rRNA
+snRNA	snRNA
+scRNA	scRNA
+srpRNA	srpRNA
+tRNA	tRNA
+Unknown	Unknown
+exon	exon
+intron	intron
+intergenic	intergenic
+DJ	DJ
+PJ	PJ
+PHR	PHR
+SST1	SST1
+ITS	ITS
+TAR1	TAR1
+novel	novel

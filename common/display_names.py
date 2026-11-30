@@ -207,3 +207,21 @@ def shared_parent_name(labels, vocabulary="v1"):
         return None
     best = max(names, key=lambda n: (depth(n), [-ord(c) for c in n]))
     return display_name(best, vocabulary)
+
+
+def table(vocabulary="v2"):
+    """Every label of the vocabulary's tables with its display name, in table order (region set first)."""
+    region = REGION_V1 if vocabulary == "v1" else REGION_V2
+    return [(label, display_name(label, vocabulary)) for label in {**region, **OTHER}]
+
+
+if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser(description="Print the display-name table as a TSV (label, display_name), "
+                                             "for figure scripts that cannot import this module (the R scripts "
+                                             "read display_names.v2.tsv, written by --tsv v2).")
+    ap.add_argument("--tsv", choices=("v1", "v2"), required=True, help="database vocabulary")
+    args = ap.parse_args()
+    print("label\tdisplay_name")
+    for label, name in table(args.tsv):
+        print(f"{label}\t{name}")
