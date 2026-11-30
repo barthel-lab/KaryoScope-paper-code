@@ -2,8 +2,9 @@
 
 Figs. 1 and 5, Extended Data (ED) Figs. 1-3 and 9, and Supplementary Fig. 1 were
 composed in Adobe Illustrator. Fig. 1 is now made by `hg002/scripts/compose_fig1.py`,
-which takes only panel a from its `.ai` file (see `hg002/README.md`). The `.ai` files are kept in the KaryoScope-paper
-repository, not here. `nature_ai_export.py` (from `scripts/` in KaryoScope-paper
+which takes only panel a from its `.ai` file (see `hg002/README.md`). The `.ai` files, and the three component SVGs that
+`source_palettes.py` reads, are in `sources/` (copies from KaryoScope-paper `main` `43e54f9`, sha256 in
+`sources/SHA256SUMS`). `nature_ai_export.py` (from `scripts/` in KaryoScope-paper
 `main`, including `--relabel` from PR #42)
 makes the submitted PDF and TIFF from each `.ai` file (PDF-compatible) without
 modifying it. It:
@@ -59,18 +60,18 @@ source colours. Export the RGB copy with `nature_ai_export.py` as in the table.
 
 ```bash
 export KS_RESOURCES=$PWD/vendored/KaryoScope-archive-resources/resources
-C=KaryoScope-paper/figures/fig1/supplement/components/HG002.KS_human_CHM13_v2.presmoothed
+C=illustrator/sources/HG002.KS_human_CHM13_v2.presmoothed
 python illustrator/source_palettes.py --out palettes.json \
     --svg karyo_centromere.region=$C.centromere.region.KaryoScope.svg \
     --svg karyo_subtelomere.subtelomeric=$C.subtelomere.subtelomeric.KaryoScope.svg \
     --svg karyo_subtelomere.region=$C.subtelomere.region.KaryoScope.svg \
     --tree region --tree repeat --tree gene --tree acrocentric --tree subtelomeric
-python illustrator/ai_cmyk_to_rgb.py supfig2.ai supfig2.rgb.pdf --palettes palettes.json \
+python illustrator/ai_cmyk_to_rgb.py illustrator/sources/supfig2.ai supfig2.rgb.pdf --palettes palettes.json \
     --panel A=karyo_centromere.region --panel B=tree_region --panel C=tree_repeat \
     --panel D=tree_gene --panel E=tree_acrocentric
-python illustrator/ai_cmyk_to_rgb.py supfig3.ai supfig3.rgb.pdf --palettes palettes.json \
+python illustrator/ai_cmyk_to_rgb.py illustrator/sources/supfig3.ai supfig3.rgb.pdf --palettes palettes.json \
     --panel A=karyo_subtelomere.subtelomeric --panel B=tree_subtelomeric
-python illustrator/ai_cmyk_to_rgb.py supfig4.ai supfig4.rgb.pdf --palettes palettes.json \
+python illustrator/ai_cmyk_to_rgb.py illustrator/sources/supfig4.ai supfig4.rgb.pdf --palettes palettes.json \
     --panel A=karyo_subtelomere.region --panel B=tree_region
 python illustrator/nature_ai_export.py supfig2.rgb.pdf ED_Fig2 --max-pt 7 --arial
 python illustrator/nature_ai_export.py supfig3.rgb.pdf ED_Fig3 --max-pt 7 --arial
@@ -87,7 +88,7 @@ blocks in the exported PDF and letters them c (chr12), d (chr19), and e (chr9 pa
 redrawn: panels a and b are copied unchanged and the FISH images and labels are moved as they are.
 
 ```bash
-python illustrator/nature_ai_export.py HPRC_cent_analysis.suppl_tpo.YC.ai ED_Fig9_export \
+python illustrator/nature_ai_export.py illustrator/sources/HPRC_cent_analysis.suppl_tpo.YC.ai ED_Fig9_export \
     --max-pt 7 --anchor center --drop-small --arial
 python illustrator/ed_fig9_panels.py ED_Fig9_export.pdf ED_Fig9
 ```
@@ -113,7 +114,7 @@ text again, so `nature_ai_export.py` can print the same names without the `.ai` 
   before them needs the room.
 
 ```bash
-python illustrator/nature_ai_export.py supfig1.ai ED_Fig1 --min-pt 5 --max-pt 7 --arial \
+python illustrator/nature_ai_export.py illustrator/sources/supfig1.ai ED_Fig1 --min-pt 5 --max-pt 7 --arial \
     --display-names v2 --no-multigroup --tidy-leaders
 python illustrator/nature_ai_export.py supfig2.rgb.pdf ED_Fig2 --max-pt 7 --arial \
     --display-names v2 --no-multigroup --tidy-leaders
@@ -121,7 +122,7 @@ python illustrator/nature_ai_export.py supfig3.rgb.pdf ED_Fig3 --max-pt 7 --aria
     --display-names v2 --no-multigroup --tidy-leaders \
     --rename "p arm telomere (subtelomere featureset)=p arm telomere (subtelomeric feature set)" \
     --rename "q arm telomere (subtelomere featureset)=q arm telomere (subtelomeric feature set)"
-python illustrator/nature_ai_export.py HPRC_cent_analysis.v2_tpo.YC.ai Fig5 \
+python illustrator/nature_ai_export.py illustrator/sources/HPRC_cent_analysis.v2_tpo.YC.ai Fig5 \
     --min-pt 5 --width-mm 180 --height-mm 170 --arial --display-names v1 \
     --rename "chr3: del Hsat1A=chr3: del HSat1A" --rename "chr5: del Hsat3=chr5: del HSat3" \
     --rename "chr12: dup asat1=chr12: dup aSat" --rename "Hsat1A=HSat1A" --rename "Hsat3=HSat3" \

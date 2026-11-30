@@ -88,7 +88,7 @@ arrows (its four columns are placed individually and each arrow is cut from the 
 the end of its shaft), the tree top right, and the karyotype below, and letters them a, b, c.
 Without `--compact-a` and `--tree` it writes the two-panel figure (panel a centred). Panel
 a is cropped from the published Illustrator file
-(`KaryoScope-paper/figures/fig1/HG002_figure_v2_v1cen_grid.ai`, PDF-compatible, not
+(`illustrator/sources/HG002_figure_v2_v1cen_grid.ai`, PDF-compatible, not
 modified) as vector artwork. Everything below panel a is deleted from the copy
 first. Panel a is scaled so its smallest text prints at 5.05 pt (141 x 57 mm), and
 its row labels FISH and KaryoScope are set again in Arial Bold at 7 pt. Panel
@@ -109,7 +109,7 @@ python scripts/draw_fig1_trees.py --featuresets region --label-pt 5.8 --width-mm
     --no-header --axis-title "Number of *k*-mers" --axis-title-pt 5.8 \
     --display-names --no-multigroup --out-dir results/fig1_trees
 python scripts/compose_fig1.py \
-    --ai /path/to/KaryoScope-paper/figures/fig1/HG002_figure_v2_v1cen_grid.ai \
+    --ai ../illustrator/sources/HG002_figure_v2_v1cen_grid.ai \
     --panel-b results/assembly_figure/HG002_fig1b_two_rows.svg \
     --arial-bold $CONDA_PREFIX/fonts/arialbd.ttf --compact-a --tree results/fig1_trees/tree_region.svg \
     --out results/Fig1
