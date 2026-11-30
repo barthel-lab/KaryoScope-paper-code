@@ -11,6 +11,14 @@
 # "Resource requirements"); with EXTMEM=1 a k = 31 build needs ~20 GB.
 # Based on the A2 driver (ks_build_chm13v2_ksweep.sh, recovered in part from a session
 # transcript); the per-file checksum section of that driver is not reproduced.
+#
+# colors.tsv: the file deposited with HKS_human_CHM13_v2 (doi:10.5281/zenodo.21150216, member
+# HKS_human_CHM13_v2/colors.tsv of HKS_human_CHM13_v2.tar.gz), sha256 below. Unless
+# KS_V2_COLORS is set, the script takes it from HKS_human_CHM13_v2 in the database registry
+# (${KS_SOFTWARE}/github/barthel/KaryoScope/resources/registry, the --db-root of
+# `karyoscope download HKS_human_CHM13_v2`): colors.tsv, or
+# colors.tsv.bak.20261104 where colors.tsv has since gained the `strand` rows (the cluster
+# copy, 2026-11-04). It stops if the file's sha256 differs from the deposited one.
 #SBATCH --job-name=ks_build_chm13v2_ksweep
 #SBATCH --partition=compute
 #SBATCH --cpus-per-task=16
@@ -31,6 +39,20 @@ K="${K:?set K via --export=ALL,K=<k>}"
 KSWEEP_DIR=${KSWEEP_DIR:-${KS_WORK}/ks_build_sources/chm13v2_ksweep}
 DBROOT=$KSWEEP_DIR/db
 KARYOSCOPE=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin/karyoscope
+COLORS_SHA256=12e8bc6a93fc22ba822f78e4ffd3ee70ee19c4276c24f0489f3ad1169d5d7a5e
+if [[ -z "${KS_V2_COLORS:-}" ]]; then
+    REG=${KS_SOFTWARE}/github/barthel/KaryoScope/resources/registry/HKS_human_CHM13_v2
+    for c in "$REG/colors.tsv" "$REG/colors.tsv.bak.20261104"; do
+        if [[ -s "$c" && $(sha256sum "$c" | cut -d' ' -f1) == "$COLORS_SHA256" ]]; then
+            KS_V2_COLORS=$c; break
+        fi
+    done
+fi
+if [[ -z "${KS_V2_COLORS:-}" || $(sha256sum "$KS_V2_COLORS" | cut -d' ' -f1) != "$COLORS_SHA256" ]]; then
+    echo "KS_V2_COLORS: need the deposited HKS_human_CHM13_v2 colors.tsv (sha256 $COLORS_SHA256)" >&2
+    exit 1
+fi
+export KS_V2_COLORS
 export KARYOSCOPE_HKS=${KARYOSCOPE_HKS:-${KS_SOFTWARE}/github/barthel/HKS/target/release/hks}
 SPEC=$KSWEEP_DIR/build.k${K}.yaml
 DBID=HKS_human_CHM13_v2_k${K}
@@ -43,6 +65,7 @@ bash "$HERE/make_spec.sh" "$K" $EXTDIR > "$SPEC"
 echo "=== job ${SLURM_JOB_ID:-none} k=${K} on $(hostname) ==="
 echo "cpus=${SLURM_CPUS_PER_TASK:-?} mem=${SLURM_MEM_PER_NODE:-?}M"
 echo "spec=$SPEC  sha256=$(sha256sum "$SPEC" | cut -d' ' -f1)"
+echo "colors=$KS_V2_COLORS  sha256=$COLORS_SHA256"
 "$KARYOSCOPE" --version || true
 "$KARYOSCOPE_HKS" 2>&1 | grep -m1 -o 'version [0-9.]*' || true
 
