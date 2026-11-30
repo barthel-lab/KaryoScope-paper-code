@@ -20,7 +20,7 @@ This directory contains Steps 0-4 of the *k* sweep.
   *k* = 21-61 the breakpoint moves by at most 900 bp. Read `step3/README.md`.
 - `build-specs/`: the build specs of the six databases
   `HKS_human_CHM13_v2_k{11,21,31,41,51,61}` that Steps 1-4 read, and the rules
-  for the two feature sets that the KaryoScope recipe does not cover. See below.
+  that make their source feature sets from public downloads. See below.
 
 ## Database build specs
 
@@ -47,24 +47,37 @@ Inputs of the spec:
 | input | source | sha256 |
 |---|---|---|
 | genome | `$KS_REFERENCES/CHM13v2/chm13v2.0.fasta` (T2T CHM13v2.0 analysis set) | |
-| `CHM13_chr.bed`, `.priority.txt` (25 rows) | KaryoScope-archive `resources/KS_human_CHM13/` | `7aff5643…`, `d03aa84d…` |
-| `CHM13_reg.bed`, `.priority.txt` (3,453 rows) | same | `86a785e2…`, `a395b21a…` |
-| `CHM13_rep.bed`, `.priority.txt` (4,423,198 rows) | same | `0e4e3971…`, `d1eb213e…` |
-| `CHM13_gen.bed`, `.priority.txt` (612,909 rows) | same | `994257d5…`, `239c5ed7…` |
+| `CHM13_chr.bed`, `.priority.txt` (25 rows) | `build-specs/featuresets/make_chr_gen.sh` | `7aff5643…`, `d03aa84d…` |
+| `CHM13_reg.bed`, `.priority.txt` (3,453 rows) | `benchmarks/fig2/benchmark.smk`, rules `get_censat_CHM13`, `process_censat_CHM13`, `get_region_featureset_CHM13` | `86a785e2…`, `a395b21a…` |
+| `CHM13_rep.bed`, `.priority.txt` (4,423,198 rows) | `benchmarks/fig2/benchmark.smk`, rules `get_repeatmasker_CHM13`, `process_repeatmasker_CHM13`, `sort_repeatmasker_CHM13`, `merge_repeatmasker_CHM13`, `get_repeat_featureset_CHM13` | `0e4e3971…`, `d1eb213e…` |
+| `CHM13_gen.bed`, `.priority.txt` (612,909 rows) | `build-specs/featuresets/make_chr_gen.sh` | `994257d5…`, `239c5ed7…` |
 | `CHM13_acro.bed`, `.priority.txt` (168 rows) | `build-specs/featuresets/make_acro_subtelo.sh` | `bfb42a69…`, `5219699c…` |
 | `CHM13_subtelo.bed`, `.priority.txt` (2,604 rows) | same | `6b7f96cb…`, `146d3ed3…` |
 | `colors.tsv` | `HKS_human_CHM13_v2` as deposited (the six-set file) | `12e8bc6a…` |
 
 The six BED and priority files are the ones the shipped `HKS_human_CHM13_v2` was
 built from. They sit in the working tree of the KaryoScope-archive checkout
-(`$KS_SOFTWARE/github/barthel/KaryoScope-archive`) and are not committed there.
-Two ways to remake them:
+(`$KS_SOFTWARE/github/barthel/KaryoScope-archive`) and are not committed there
+(`make_spec.sh` reads them from there by default). All six are remade byte for byte
+from public downloads by the rules of KaryoScope-archive `workflow/rules/resources.smk`
+(commit `7c976e04`):
 
-- `chromosome`, `region`, `repeat`, `gene`: the KaryoScope recipe
-  `docs/recipes/human-chm13v2.md`. Its four BEDs label chrM through `exclude:` rather
-  than with an `exclude` row, so they are not byte-identical to the files above, and
-  its spec uses separate hierarchy files and `flatten_order:` for `repeat`. The recipe
-  states that its four sets reproduce the shipped database; that was not re-checked here.
+- `region`, `repeat`: the rules `get_censat_CHM13` to `get_region_featureset_CHM13` and
+  `get_repeatmasker_CHM13` to `get_repeat_featureset_CHM13` of
+  `benchmarks/fig2/benchmark.smk` (with `get_fasta_CHM13` and `index_CHM13`), which
+  make these two files as truth sets for the CHM13 self-benchmark; checked byte for
+  byte on 2026-11-30 (`vendored/KaryoScope-archive/workflow/scripts/PROVENANCE.md`).
+- `chromosome`, `gene`: `build-specs/featuresets/make_chr_gen.sh`. It runs the rules
+  `get_fasta_CHM13`, `index_CHM13`, `get_chromosome_featureset_CHM13`, `get_gtf_CHM13`
+  and `get_gene_featureset_CHM13` with the scripts copied into `build-specs/featuresets/`.
+  The gene set comes from NCBI RefSeq annotation release `GCF_009914755.1-RS_2025_08`
+  (GTF md5 `93449ecc8a1b2c67148a9ab40956089a`). The rule `get_gtf_CHM13` downloads the
+  GTF from the NCBI assembly directory, which holds only the newest release; by
+  2026-11-30 NCBI had replaced RS_2025_08 there with RS_2026_11 (annotation date
+  2026-11-07), which gives a different `CHM13_gen.bed` (613,487 rows). The script reads RS_2025_08 from the NCBI
+  `annotation_releases` archive instead. On 2026-11-30 the FASTA (decompressed), its
+  `.fai`, the GTF and all four outputs were byte-identical to the archive files (7 of 7
+  files compared with `cmp`).
 - `acrocentric`, `subtelomeric`: `build-specs/featuresets/make_acro_subtelo.sh`. It runs
   the rules of KaryoScope-archive `workflow/rules/resources.smk` (commit `7c976e04`) with
   the scripts copied into `build-specs/featuresets/` and the `priority_merge.py` of
@@ -76,6 +89,7 @@ Two ways to remake them:
 `acrocentric` starts from `andrea.fixed.plus.PHR.bed` (81 rows: SST1 7, PJ 5, PHR 59,
 DJ 5, rDNA 5), a curated file that no rule makes. It was never committed to
 KaryoScope-archive and is copied here from that checkout's working tree.
+Origin: from Andrea Guarracino, then curated by hand; details to follow.
 
 Files in `build-specs/featuresets/`, copied byte for byte from KaryoScope-archive
 `workflow/scripts/` at `7c976e04` (the same blobs as at `e444420`; `7c976e04` is public
@@ -88,6 +102,8 @@ through barthel-lab/KaryoScope-museum, see `../../vendored/KaryoScope-archive/wo
 | `get_acrocentric_featureset.py` | `4703a703af68bc76f846550d43b89ee0c1b38329cfd91b9c441bcee9a30003e2` |
 | `get_subtelomeric_featureset.py` | `784acc6ceca27815c68c9767d086df81ad4f8592d9f70e3cc766f57128f32386` |
 | `TTAGGG_repeatmasker.R` | `cf54df77a25ee66ba18090aaca082f968b7b242a4b7d2dc76684e66800a5f253` |
+| `get_chromosome_featureset.py` | `37c5a91bcca792b084c61688da4d4d4ef18223211e8a1f6b4c4ca3dc3d189b8f` |
+| `get_gene_featureset.py` | `35c45ad42bfa7e277ad73231f6e55bb41a68a2312762ccfcf925e36cbf6fd014` |
 | `andrea.fixed.plus.PHR.bed` (working tree, untracked) | `2f095e340e0ac7ded37ff79f34962901bd167b008e80ffd92f33b863ec7987cb` |
 
 The `colors.tsv` of the cluster's `HKS_human_CHM13_v2` gained four `strand` rows on
