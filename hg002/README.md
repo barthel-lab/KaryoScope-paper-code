@@ -169,10 +169,11 @@ its row labels FISH and KaryoScope are set again in Arial Bold at 7 pt. Panel
 letters are 8 pt bold lowercase Arial.
 
 `compose_fig1.py` and `check_fig1.py` need PyMuPDF, which `figures.yml` does not
-have. Run them in `../environment/finals.yml` (PyMuPDF 1.26.5, cairosvg 2.9.1, Arial
-from `mscorefonts`): the final Fig. 1 was drawn there, and every step of this section
-and of "Run" above reproduces it in that environment (PNG and SVGs byte for byte, PDF
-except its random trailer `/ID`). `d4z4.yml` has PyMuPDF 1.28.2 and also runs both
+have. Run them in `../environment/finals.yml` (PyMuPDF 1.27.2, cairosvg 2.9.1, Arial
+from `mscorefonts`). The final Fig. 1 was drawn with PyMuPDF 1.26.5; in `finals.yml`
+every step of this section and of "Run" above reproduces it (PNG and SVGs byte for byte,
+PDF with the same raster and words, apart from the trailer `/ID`, a `/Producer` entry and
+the subset tag of the bold Arial; see `../environment/README.md`). `d4z4.yml` has PyMuPDF 1.28.2 and also runs both
 scripts, but there the text of the composed PDF moves by less than 0.01 pt. See
 `../environment/README.md` ("Arial") for the font setup.
 
