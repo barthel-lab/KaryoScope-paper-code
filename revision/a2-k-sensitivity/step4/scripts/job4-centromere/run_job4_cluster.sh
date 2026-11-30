@@ -19,7 +19,12 @@
 set -uo pipefail
 W=${KS_WORK}/a2_step4/job4_centromere
 S=${KS_WORK}/a6_sweeps/cent/scripts
-QC="${KS_WORK}/aggregate_qc_v4.manual_curation (2).tsv"
+# The committed QC table (centromere/qc/). Under sbatch the job runs from a spool copy named
+# slurm_script, so take the submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../../../.." && pwd)
+QC=$PAPER_CODE/centromere/qc/tables/aggregate_qc_v4.curated.tsv
 PY=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin/python
 export PATH=${KS_HOME}/software/bin:$PATH
 NAME=pangenome.ALLchr.centromere.KS_human_CHM13.presmoothed.region.bed
