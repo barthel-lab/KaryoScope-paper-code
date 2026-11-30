@@ -91,7 +91,7 @@ HPRC-D4Z4/
 
 ### Data not in git
 
-Only `*.py`, `README.md`, and the pipeline diagram are tracked (see `.gitignore`). To run anything, link or copy these into this directory. On the TGen cluster the project directory is `/tgen_labs/barthel/projects/HPRC-D4Z4/` (`data/`, `Hailey-notes/`); outside it, ask the authors:
+Only `*.py`, `README.md`, and the pipeline diagram are tracked (see `.gitignore`). To run anything, link or copy these into this directory. On the TGen cluster the project directory is `$KS_PROJECTS/HPRC-D4Z4/` (`data/`, `Hailey-notes/`); outside it, ask the authors:
 
 | Path | Contents | Used by |
 |------|----------|---------|

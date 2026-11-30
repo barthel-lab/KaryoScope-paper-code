@@ -111,17 +111,17 @@ can be regenerated with dbGaP access.
 The scripts were run on a compute cluster and locate their inputs through these
 variables. Shell scripts stop with a message if one is unset.
 
-| variable | points to | on the TGen cluster |
-|---|---|---|
-| `KS_WORK` | a working directory for outputs and staged inputs | any writable directory |
-| `KS_PROJECTS` | KaryoScope results for HG002, CHM13, and the HPRC pangenome | `/tgen_labs/barthel/projects` |
-| `KS_REFERENCES` | reference assemblies (CHM13, HG002 v1.1, and HPRC Release 2) | `/tgen_labs/barthel/references` |
-| `KS_SOFTWARE` | conda environments, the KaryoScope checkout, and its database registry | `/tgen_labs/barthel/software` |
-| `KS_HOME` | home directory (R and tool binaries) | the home directory of the account that ran the analyses |
-| `KS_GUARRACINO` | the Robertsonian assemblies (dbGaP) | `/tgen_labs/guarracino` |
-| `KS_RESOURCES` | `vendored/KaryoScope-archive-resources/resources` | (in this repository) |
-| `KS_ISCN_SRC` | `vendored/KaryoScope-ISCN/src` | (in this repository) |
-| `D4Z4_BASE_DIR` | the D4Z4 working directory (default `.`) | `.` (run from `d4z4/`) |
+| variable | points to |
+|---|---|
+| `KS_WORK` | a working directory for outputs and staged inputs |
+| `KS_PROJECTS` | KaryoScope results for HG002, CHM13, and the HPRC pangenome |
+| `KS_REFERENCES` | reference assemblies (CHM13, HG002 v1.1, and HPRC Release 2) |
+| `KS_SOFTWARE` | conda environments, the KaryoScope checkout, and its database registry |
+| `KS_HOME` | home directory (R and tool binaries) |
+| `KS_GUARRACINO` | the Robertsonian assemblies (dbGaP) |
+| `KS_RESOURCES` | `vendored/KaryoScope-archive-resources/resources` |
+| `KS_ISCN_SRC` | `vendored/KaryoScope-ISCN/src` |
+| `D4Z4_BASE_DIR` | the D4Z4 working directory (default `.`) |
 
 ## Citation and licence
 
