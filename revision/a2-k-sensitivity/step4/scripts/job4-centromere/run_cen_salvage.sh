@@ -20,7 +20,13 @@
 : "${KS_WORK:?set KS_WORK (see the repository README, Paths)}"
 set -uo pipefail
 W=${KS_WORK}/a2_step4/job4_centromere
-S=${KS_WORK}/a6_sweeps/cent/scripts
+# Yi-An's scripts as vendored (centromere/scripts) and this directory's helpers. Under sbatch
+# the job runs from a spool copy named slurm_script, so take the submitted path from SLURM.
+SELF=${BASH_SOURCE[0]}
+[[ $(basename "$SELF") == slurm_script ]] && SELF=$(scontrol show job "$SLURM_JOB_ID" | sed -n 's/^ *Command=\([^ ]*\).*/\1/p' | head -n 1)
+PAPER_CODE=$(cd "$(dirname "$SELF")/../../../../.." && pwd)
+S=$PAPER_CODE/centromere/scripts
+J=$PAPER_CODE/revision/a2-k-sensitivity/step4/scripts/job4-centromere
 PY=${KS_SOFTWARE}/miniforge3_new/envs/karyoscope/bin/python
 N=pangenome.ALLchr.centromere.KS_human_CHM13.presmoothed.region
 mkdir -p $W/salvage $W/labels
@@ -35,7 +41,7 @@ run_cfg () {  # $1=name $2=step3 extra flags $3=gate matrix type
         --k-selection silhouette --background white --no-umap $flags > $O/step3.log 2>&1
     local rc=$?
     [ -s $O/st.sequence_assignments.tsv ] || { echo "  $name k=$K step3 FAILED rc=$rc"; tail -3 $O/step3.log; continue; }
-    $PY $W/cen_labels.py --assignments $O/st.sequence_assignments.tsv --bed "$PASS" \
+    $PY $J/cen_labels.py --assignments $O/st.sequence_assignments.tsv --bed "$PASS" \
         --k ${name}_$K --out $W/labels/salv_${name}_$K.tsv 2>/dev/null | sed "s/^/  /"
   done
 }

@@ -7,7 +7,9 @@ same calls the gate makes). No reimplementation of the gating itself.
 import os as _ks_os
 KS_WORK = _ks_os.environ.get("KS_WORK", "$KS_WORK")  # see the repository README, Paths
 import argparse, sys, types
-sys.path.insert(0, (KS_WORK + "/a6_sweeps/cent/scripts"))
+# Yi-An's scripts as vendored in this repository (centromere/scripts, KaryoScope-analysis 90e2874).
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[5] / "centromere" / "scripts"))
 import pandas as pd
 from scipy.cluster.hierarchy import linkage, fcluster
 from scipy.spatial.distance import pdist
