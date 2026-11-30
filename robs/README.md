@@ -212,7 +212,9 @@ conda activate ks-paper-figures; export PYTHONNOUSERSITE=1 ROBS_CONFIG=conf/robs
 C=../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13
 # Fig. 3 -> results/contig_zoom_plots/robertsonian_integrated.svg
 PYTHONPATH=../vendored/KaryoScope-conductor python -m karyoscope_conductor --config $ROBS_CONFIG
-python scripts/fig3_headroom.py results/contig_zoom_plots/robertsonian_integrated.svg out/Fig3.svg   # submitted Fig. 3
+mkdir -p out
+python scripts/fig3_headroom.py results/contig_zoom_plots/robertsonian_integrated.svg out/Fig3_headroom.svg
+python scripts/fig3_nature_layout.py out/Fig3_headroom.svg out/Fig3.svg   # submitted Fig. 3
 # Extended Data Fig. 7 a-c, then the a-e composition
 python scripts/breakpoint_density_stacked.py --resolution 100 --colors-dir $C --no-legend \
     --emit-anchors out/panelABC_anchors.json --output-dir out/abc

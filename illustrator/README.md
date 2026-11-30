@@ -36,8 +36,9 @@ python3 nature_ai_export.py FIGURE.ai OUT_PREFIX [flags]
 
 The script requires PyMuPDF and Pillow. On Linux, run it in `environment/finals.yml` (`ks-paper-finals`,
 PyMuPDF 1.26.5), the environment of the cluster exports: other PyMuPDF versions set the text again at
-positions up to 1.3 pt apart. The exports made on the Mac (Fig. 5, ED Figs. 1, 2, 3 and 9, Supp. Fig. 1)
-used PyMuPDF 1.27.2 with the macOS Arial. The Arial files are read from the macOS
+positions up to 1.3 pt apart (1.26.5 compared with 1.28.2 on Linux). The exports made on the Mac (Fig. 5, ED Figs. 1, 2, 3 and 9, Supp. Fig. 1)
+used PyMuPDF 1.27.2 with the macOS Arial. A Linux export in `finals.yml` prints the same words in the same
+order, at positions up to 1.6 pt from the Mac export (up to 5.6 pt for eight two-digit bar labels of Fig. 5c). The Arial files are read from the macOS
 font folder by default. On other systems, set `ARIAL_DIR` to the folder holding
 `Arial.ttf`, `Arial Bold.ttf`, `Arial Italic.ttf`, and `Arial Bold Italic.ttf`
 (or set `ARIAL`, `ARIAL_BOLD`, `ARIAL_ITALIC`, and `ARIAL_BOLD_ITALIC` one by one).

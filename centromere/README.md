@@ -55,7 +55,9 @@ versions that give the published counts are pinned in the environment file.
   6,138 contigs; the 24 files concatenated in chr1..22, X, Y order have sha256
   `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). The driver reads them
   gzipped (it decompresses them into a temporary directory) and uses `inputs/` when
-  `PER_CHR_BED_DIR` is not set. The originals are on the TGen cluster in
+  `PER_CHR_BED_DIR` is not set. In a fresh clone, check the gzipped files with
+  `cd inputs && sha256sum -c --ignore-missing SHA256SUMS` (run `gunzip -k *.gz` first to check the
+  plain files too). The originals are on the TGen cluster in
   `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`.
 
   `inputs/make_inputs.py RESULTS OUT_DIR` makes them again from the per-sample KaryoScope output
