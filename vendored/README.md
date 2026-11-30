@@ -88,6 +88,19 @@ and ties are broken alphabetically), so it does not reproduce these windows.
 is the same code under a different header.
 
 
+## KaryoScope-archive centromere interval scripts (`barthel-lab/KaryoScope-archive`)
+
+| file | commit | used by |
+|---|---|---|
+| `KaryoScope-archive/get_centromeres.py` | `5752434` | `centromere/inputs/make_inputs.py`, step 1: per-sample centromere intervals |
+| `KaryoScope-archive/pangenome_T2T_chromosome_centromere2.py` | `ea5c2fe` | `centromere/inputs/make_inputs.py`, step 2: the 24 per-chromosome BEDs |
+
+Both are unchanged below their headers. `get_centromeres.py` is the version that wrote the
+intervals (2026-02-11); later versions were changed for the v2 database, whose labels have no
+`_multigroup1` suffix, and on v1 annotations they treat `arm_multigroup1` as centromeric and give
+different intervals. `pangenome_T2T_chromosome_centromere2.py` at `ea5c2fe`
+differs from the 2026-02-11 commit only by reading gzipped BEDs.
+
 ## KaryoScope-ISCN analysis modules (`KaryoScope-ISCN/src/`, at `5507369`)
 
 The A6 Robertsonian parameter sweep and the A2 step 3 k-sweep import
