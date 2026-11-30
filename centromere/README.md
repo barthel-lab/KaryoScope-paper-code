@@ -54,8 +54,7 @@ versions that give the published counts are pinned in the environment file.
   is described in the manuscript Methods. On the TGen cluster they are
   `$KS_PROJECTS/KaryoScope_guarracino/results/pangenome/KaryoScope/KS_human_CHM13/presmoothed/`
   (93,452 rows, 6,138 contigs; the 24 files concatenated in chr1..22, X, Y order have sha256
-  `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). On the TGen cluster
-  `KS_PROJECTS` is `/tgen_labs/barthel/projects`. The centromere intervals follow
+  `1cdf9854b0979d160dc278771cc9fe79762b2cb7ec322e12d0467b5a07c94605`). The centromere intervals follow
   KaryoScope-archive `workflow/scripts/get_centromeres.py` (rule `get_centromeres_assembly` in
   `workflow/rules/smooth.smk`), the procedure of the Supplementary Methods. These 24 files are
   the starting point of this directory.
