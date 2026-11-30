@@ -62,6 +62,8 @@ published results. The changes made to each directory are listed in its README.
 | `vendored/KaryoScope-conductor/` | barthel-lab/KaryoScope-conductor | `0732e96` | ten files |
 | `vendored/KaryoScope-archive-resources/` | KaryoScope-archive pipeline | `7c976e04` | palettes, k-mer counts, and priority and hierarchy files |
 | `vendored/KaryoScope-archive/bin_features.py` | barthel-lab/KaryoScope-archive (public) | `4434885` | binning script for the D4Z4 and centromere windows |
+| `vendored/KaryoScope-archive/get_centromeres.py` | barthel-lab/KaryoScope-archive (public), `workflow/scripts/get_centromeres.py` | `5752434` | per-sample centromere intervals behind Fig. 5 (upstream sha256 `b1dda676e8d5afa6436da4a952acb5bd432cd2323aa309fa703dc4b68acd9c1c`; vendored copy with header `67b566b4f823510d727c7548d42acdb722a7e09c53d3e7064cc43841c3eb0d8b`) |
+| `vendored/KaryoScope-archive/pangenome_T2T_chromosome_centromere2.py` | barthel-lab/KaryoScope-archive (public), `workflow/scripts/pangenome_T2T_chromosome_centromere2.py` | `ea5c2fe` | the 24 per-chromosome centromere BEDs of `centromere/inputs/` (upstream sha256 `12053a1555f030599a3b160a27d2865ee190534a60ab0c70b724d969d047d5c7`; vendored copy with header `e3983b0f71872c2633acc4b6311953337feee09196f5dcdc8a2979e5550df3e0`) |
 
 Commit `7c976e04` (the KaryoScope-archive pipeline commit named above) is not in
 the public `barthel-lab/KaryoScope-archive` repository. It is reachable in the
