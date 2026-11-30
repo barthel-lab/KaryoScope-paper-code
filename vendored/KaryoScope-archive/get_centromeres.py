@@ -1,8 +1,10 @@
 # Vendored from barthel-lab/KaryoScope-archive, commit 5752434 (public), path
 # workflow/scripts/get_centromeres.py. Author: Rhyker Ranallo-Benavidez. Unmodified below this header.
 # This is the version that wrote the per-sample centromere intervals behind Fig. 5 (2026-02-11):
-# it treats arm_multigroup1 as arm. Later versions (f15c29b, 6d94b36, for the v2 database) count
-# arm_multigroup1 as centromeric and do not reproduce the v1 intervals.
+# it treats the v1 label arm_multigroup1 as arm. Later versions (f15c29b, 6d94b36) were changed for
+# the v2 database, whose labels have no _multigroup1 suffix: they test for the label "arm" in its
+# place, so on v1 annotations arm_multigroup1 falls through to centromeric and the v1 intervals are
+# not reproduced.
 #
 import argparse
 import sys
