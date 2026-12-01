@@ -87,9 +87,11 @@ def spans(page):
 
 def rename_spans(spans_, a):
     """Apply --rename and --display-names to the text of the spans, in place. -> [(old, new)]"""
-    if not (a.rename or a.display_names):
+    if not (a.rename or a.rename_centred or a.display_names):
         return []
     explicit = dict(r.split("=", 1) for r in a.rename)
+    centred = dict(r.split("=", 1) for r in a.rename_centred)
+    explicit.update(centred)
     if a.display_names:
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "common"))
         import display_names as dn
@@ -113,6 +115,8 @@ def rename_spans(spans_, a):
                         break
         if new != key:
             s["renamed"] = True
+            if key in centred:
+                s["recentre"] = key
             s["text"] = old.replace(old.strip(), new.replace(" ", "\xa0") if "\xa0" in old else new)
             done.append((key, new))
     return done
@@ -519,6 +523,8 @@ def main():
     ap.add_argument("--rename", action="append", default=[], metavar="OLD=NEW",
                     help="print NEW where a text span reads exactly OLD (repeatable; applied before "
                          "--display-names). Needs --arial")
+    ap.add_argument("--rename-centred", action="append", default=[], metavar="OLD=NEW",
+                    help="as --rename, and the new text keeps the centre of the old one (with --arial)")
     ap.add_argument("--sort-key", default=None, metavar="LABEL,LABEL,...[;LABEL,...]",
                     help="put the entries of a legend column in this order, top to bottom (one "
                          "comma-separated list per column, columns separated by ';'). Needs --arial")
@@ -724,6 +730,12 @@ def main():
             sys.exit(f"--arial: text left after removal: {[s['text'] for s in spans(page)][:5]}")
         renamed = rename_spans(before, a)
         faces = {"AR": ARIAL, "AB": ARIAL_BOLD, "AI": ARIAL_ITALIC, "ABI": ARIAL_BOLD_ITALIC}
+        # --rename-centred: the new text keeps the centre of the old one (labels above an underline)
+        for s in before:
+            if s.get("recentre") and s["dir"] == (1.0, 0.0):
+                face = fitz.Font(fontfile=ARIAL_BOLD if "Bold" in s["font"] else ARIAL)
+                dx = (face.text_length(s["recentre"], s["size"]) - face.text_length(s["text"].strip(), s["size"])) / 2
+                s["origin"] = (s["origin"][0] + dx, s["origin"][1])
         # These redraw line art; they run before the fonts are added, because a redaction drops
         # font resources that are not in use yet.
         if a.sort_key or a.shift_key:
@@ -776,7 +788,7 @@ def main():
              f"{[s['text'] for s in thinned]}" if a.min_pt else "")
           + (f"; re-inserted (collateral): {len(collateral)}" if collateral else "")
           + (f"; set again in Arial: {len(converted)}, unused font resources removed: {fonts_dropped}" if a.arial else "")
-          + (f"; labels renamed: {len(renamed)}" if a.arial and (a.rename or a.display_names) else "")
+          + (f"; labels renamed: {len(renamed)}" if a.arial and (a.rename or a.rename_centred or a.display_names) else "")
           + (f"; leaders set again: {tidied[0]}, bars moved: {tidied[1]}, "
              f"zero-area fills removed: {tidied[2]}" if a.arial and a.tidy_leaders else "")
           + (f"; novel segments painted black: {blackened}" if a.novel_black else "")
