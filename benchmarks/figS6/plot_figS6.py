@@ -81,6 +81,9 @@ def main():
                     default=Path("figS6_regenerated.svg"))
     ap.add_argument("--summary-tsv", type=Path,
                     default=Path("figS6_summary.regenerated.tsv"))
+    ap.add_argument("--show-runs", action="store_true",
+                    help="draw each individual run as a small open circle over "
+                         "its mean (the submitted Extended Data Fig. 6)")
     args = ap.parse_args()
 
     df = pd.read_csv(args.tsv, sep="\t")
@@ -159,6 +162,21 @@ def main():
                            color=st["color"], marker=st["marker"], label=SMOOTH_LABEL[b])
         ax_mem.errorbar(s["threads"], s["rss"], yerr=s["rss_sd"].fillna(0),
                         capsize=2, linewidth=1.0, markersize=3.5, elinewidth=0.7, **st)
+
+    if args.show_runs:
+        # The three runs of a point are set side by side, 1.5 pt apart on the
+        # page (not in thread units), so the spacing is the same in every panel
+        # whatever the width of its axis.
+        from matplotlib.transforms import ScaledTranslation
+        cols = (("assign_Mb_s", ax_assign), ("smooth_s", ax_smooth),
+                ("peak_rss_GiB", ax_mem))
+        for col, ax in cols:
+            for rep, d in df.groupby("rep"):
+                shift = ScaledTranslation((rep - 2) * 1.5 / 72, 0,
+                                          fig.dpi_scale_trans)
+                ax.scatter(d["threads"], d[col], s=3.2, facecolor="white",
+                           edgecolor="black", linewidth=0.35, zorder=5,
+                           transform=ax.transData + shift)
 
     ax_assign.set_title("$k$-mer feature assignment")
     ax_assign.set_ylabel("Throughput (Mb/s)")

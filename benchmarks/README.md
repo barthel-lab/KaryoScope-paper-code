@@ -29,7 +29,7 @@ then a cold run and a warm run. We report the warm runs, with n = 3 per cell.
   timings. Its output equals `figS6_phase_timings.{warm,cold}.tsv`.
   `figS6_phase_timings.tsv` (the file the paper repository plots) is the warm
   table.
-- `plot_figS6.py --tsv figS6_phase_timings.tsv --out <file>.svg --summary-tsv <file>.tsv`
+- `plot_figS6.py --tsv figS6_phase_timings.tsv --out <file>.svg --summary-tsv <file>.tsv --show-runs`
   draws the figure (`environment/figures.yml`) as `<file>.svg`, `.pdf` and `.png`.
   It needs Arial visible to matplotlib, which finds fonts through `fc-list`;
   without it the text falls back to DejaVu Sans with only a log message. The summary it writes equals
@@ -43,6 +43,11 @@ then a cold run and a warm run. We report the warm runs, with n = 3 per cell.
   round-1 Nature export script, recovered; run it in `environment/d4z4.yml`, which has PyMuPDF):
   `python figS6/pdf_to_tiff.py <file>.pdf ED_Fig6.tif --letters a,b,c` gives the submitted
   `ED_Fig6.tif` with 0 differing pixels.
+  `--show-runs` draws each of the three runs of a point as a small open circle over its mean,
+  1.5 pt apart on the page. It was added for the final submission (2026-12-01), so the
+  comparisons with KaryoScope-paper `605aa7f` in this paragraph hold for the command without
+  `--show-runs`, and the final Extended Data Fig. 6 is the same figure with the circles added.
+  The means, error bars, and `figS6_summary.tsv` are the same with and without the option.
 - `STATUS.md` and `HANDOFF-*.md` are the job notes written at the time.
 
 ## Fig. 2 and Extended Data Fig. 5
