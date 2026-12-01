@@ -66,6 +66,6 @@ done
 A6=${KS_WORK}/a6_sweeps/cent/out
 $PY $J/cen_labels.py --assignments $A6/allchr_structure.sequence_assignments.tsv \
     --bed $A6/${NAME%.bed}.pass.bed --k published --out $W/labels/labels_published.tsv | tee -a "$PROV"
-echo "[$(date +%T)] collate" | tee -a "$PROV"
-echo 'labels written; collate separately'
+# collate_job4.py needs the v2 labels too: run it after run_job4_cluster.sh.
+echo 'labels written; collate separately (collate_job4.py)' | tee -a "$PROV"
 echo "date_end: $(date -Is)" | tee -a "$PROV"

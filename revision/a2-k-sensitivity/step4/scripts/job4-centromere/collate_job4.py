@@ -1,14 +1,24 @@
 #!/usr/bin/env python3
-"""Collate Job 4: centromere_by_k.tsv + centromere_by_k_summary.md."""
+"""Collate Job 4: centromere_by_k.tsv + centromere_by_k_summary.md.
+
+Reads $KS_WORK/a2_step4/job4_centromere/labels/labels_{v1_21,v1_31,v1_51,published,v2_21,v2_31,v2_51}.tsv,
+written by run_job4_cluster_v1like.sh (v1_*, published) and run_job4_cluster.sh (v2_*, published);
+writes centromere_by_k.tsv, centromere_by_k_summary.md and centromere_changes_*_vs_v1_31.tsv to
+$KS_WORK/a2_step4. Stops if a label file is missing.
+"""
 import os as _ks_os
 KS_WORK = _ks_os.environ.get("KS_WORK", "$KS_WORK")  # see the repository README, Paths
 import pandas as pd, numpy as np, os
 W = (KS_WORK + "/a2_step4/job4_centromere"); OUT = (KS_WORK + "/a2_step4")
 KS = ["v1_21", "v1_31", "v1_51", "published"]
 V2 = ["v2_21", "v2_31", "v2_51"]
-import os
+import os, sys
 files = [f"{W}/labels/labels_{k}.tsv" for k in KS + V2]
-lab = pd.concat([pd.read_csv(f, sep="\t", dtype={"k": str}) for f in files if os.path.exists(f)], ignore_index=True)
+missing = [f for f in files if not os.path.exists(f)]
+if missing:
+    sys.exit("collate_job4.py: missing label file(s): " + ", ".join(missing)
+             + "\n  run run_job4_cluster.sh and run_job4_cluster_v1like.sh first")
+lab = pd.concat([pd.read_csv(f, sep="\t", dtype={"k": str}) for f in files], ignore_index=True)
 KS = [k for k in KS if k in set(lab["k"])]
 ALLK = KS + [k for k in V2 if k in set(lab["k"])]
 lab.to_csv(f"{OUT}/centromere_by_k.tsv", sep="\t", index=False)

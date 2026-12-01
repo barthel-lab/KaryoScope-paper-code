@@ -60,12 +60,12 @@ for K in 21 31 51; do
       --output $D/out/barplot_sil0.5_sd5.svg --matrix-type count_log1p_zscore --sil-threshold 0.5 --centroid-sd 5 \
       > $D/out/barplot_sil0.5_sd5.stdout 2> $D/out/barplot.stderr
   grep -E "Grand total|chr[0-9XY]+:" $D/out/barplot_sil0.5_sd5.stdout | tee -a "$PROV"
-  $PY $J/cen_labels.py --assignments $D/out/allchr_structure.sequence_assignments.tsv --bed "$PASS" --k $K --out $W/labels/labels_k$K.tsv | tee -a "$PROV"
+  $PY $J/cen_labels.py --assignments $D/out/allchr_structure.sequence_assignments.tsv --bed "$PASS" --k v2_$K --out $W/labels/labels_v2_$K.tsv | tee -a "$PROV"
 done
 # published-input control: A6's step-3 output on the v1.1.0 annotations, re-gated identically
 A6=${KS_WORK}/a6_sweeps/cent/out
 $PY $J/cen_labels.py --assignments $A6/allchr_structure.sequence_assignments.tsv \
     --bed $A6/${NAME%.bed}.pass.bed --k published --out $W/labels/labels_published.tsv | tee -a "$PROV"
-echo "[$(date +%T)] collate" | tee -a "$PROV"
-$PY $J/collate_job4.py | tee -a "$PROV"
+# collate_job4.py needs the v1-like labels too: run it after run_job4_cluster_v1like.sh.
+echo 'labels written; collate separately (collate_job4.py)' | tee -a "$PROV"
 echo "date_end: $(date -Is)" | tee -a "$PROV"
