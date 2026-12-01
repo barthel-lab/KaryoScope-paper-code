@@ -4,6 +4,8 @@
 # invariant (A6, 30-point grid) while k moves everything, which says the
 # k-dependence is in the matrix, not the threshold. Five representations x k in
 # {21,31,51}, on the v1-like annotations, gated exactly as published (0.5, 5).
+# Needs the v1-like clusterings (run_job4_cluster_v1like.sh); collate_salvage.py then writes
+# $KS_WORK/a2_step4/centromere_representation_salvage.tsv.
 #
 # NOTE: KS_allchr_barplot's gate always rebuilds an EDGE-ONLY matrix regardless of
 # what step 3 clustered on, so a representation change cannot remove k-sensitivity
@@ -50,4 +52,5 @@ run_cfg lengthw    "--edges directional --no-abundance --matrix-type length_weig
 run_cfg abundonly  "--no-include-edges --abundance --matrix-type count_log1p_zscore_blockweight"     count_log1p_zscore
 run_cfg abundlw    "--no-include-edges --abundance --matrix-type length_weighted"                    length_weighted
 run_cfg edgesabund "--edges directional --abundance --matrix-type count_log1p_zscore_blockweight"    count_log1p_zscore
+$PY $J/collate_salvage.py
 echo "done $(date -Is)"

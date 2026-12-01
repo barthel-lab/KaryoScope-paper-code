@@ -5,6 +5,8 @@
 # then per-haplotype labels. Scripts: KaryoScope-analysis@pangenome_structure_V2
 # (90e2874), vendored in centromere/scripts. The PUBLISHED-input control is
 # the A6 run (job 37136128) whose assignments are reused and re-gated identically.
+# Run revision/a6-parameter-sweeps/centromere-clustering/scripts/run_cent_sweep.sh first in the same
+# KS_WORK: it makes $KS_WORK/a6_sweeps/cent/out, the published control that this script reads.
 #SBATCH --job-name=a2s4_cencluv1
 #SBATCH --partition=compute
 #SBATCH --constraint=2.80GHz&Ice_Lake
@@ -66,6 +68,6 @@ done
 A6=${KS_WORK}/a6_sweeps/cent/out
 $PY $J/cen_labels.py --assignments $A6/allchr_structure.sequence_assignments.tsv \
     --bed $A6/${NAME%.bed}.pass.bed --k published --out $W/labels/labels_published.tsv | tee -a "$PROV"
-echo "[$(date +%T)] collate" | tee -a "$PROV"
-echo 'labels written; collate separately'
+# collate_job4.py needs the v2 labels too: run it after run_job4_cluster.sh.
+echo 'labels written; collate separately (collate_job4.py)' | tee -a "$PROV"
 echo "date_end: $(date -Is)" | tee -a "$PROV"

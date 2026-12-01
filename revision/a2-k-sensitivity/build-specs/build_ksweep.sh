@@ -8,7 +8,8 @@
 # builds into $KSWEEP_DIR/db, the --db-root the A2 scripts read
 # (${KS_WORK}/ks_build_sources/chm13v2_ksweep/db). Peak memory measured in A2 at -t 16 without
 # external memory: k = 11-31 ~75 GB, k = 41-61 ~150 GB (docs/commands/build.md of KaryoScope,
-# "Resource requirements"); with EXTMEM=1 a k = 31 build needs ~20 GB.
+# "Resource requirements"); with EXTMEM=1 a build needs 32 to 35 GB
+# (measured 2026-11-30: k = 21 and 31, 32.3 GB; k = 51, 34.7 GB; 28 to 52 min).
 # Based on the A2 driver (ks_build_chm13v2_ksweep.sh, recovered in part from a session
 # transcript); the per-file checksum section of that driver is not reproduced.
 #

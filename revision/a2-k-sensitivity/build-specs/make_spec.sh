@@ -19,7 +19,7 @@
 # is recovered from a 2026-09-03 session transcript. Two changes from the original:
 #   1. the three absolute paths are read from the variables below;
 #   2. the optional second argument adds `build: external_memory:`, which lowers
-#      the peak memory of a k = 31 build from ~75 GB to ~20 GB and does not change
+#      the peak memory of a k = 31 build from ~75 GB to ~32 GB and does not change
 #      the database. The A2 builds ran without it.
 # With the defaults and no second argument, the output equals the original
 # generator's output byte for byte.
