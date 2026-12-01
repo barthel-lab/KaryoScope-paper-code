@@ -217,7 +217,8 @@ build_panel_A <- function(data, stage_filter = "smoothed") {
     geom_col(position = "stack", width = 0.7) +
     scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
     scale_fill_manual(values = rm_compat_colours, name = "Concordance") +
-    labs(x = "Fraction of annotated bases", y = NULL, title = "RepeatMasker") +
+    labs(x = "Fraction of annotated bases", y = NULL,
+         title = if (isTRUE(opt$outlines)) "Repeat feature set (RepeatMasker)" else "RepeatMasker") +
     theme_natbiotech() +
     theme(legend.position = "bottom") +
     if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
@@ -245,7 +246,8 @@ build_panel_B <- function(data, stage_filter = "smoothed") {
     geom_col(position = "stack", width = 0.7, show.legend = TRUE) +
     scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
     scale_fill_manual(values = censat_compat_colours, name = "Concordance", drop = FALSE) +
-    labs(x = "Fraction of annotated bases", y = NULL, title = "CenSat") +
+    labs(x = "Fraction of annotated bases", y = NULL,
+         title = if (isTRUE(opt$outlines)) "Region feature set (CenSat)" else "CenSat") +
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top") +
     guides(fill = guide_legend(nrow = 3)) +
@@ -296,7 +298,8 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
     scale_fill_gradient(low = "white", high = "#2166AC",
                         labels = percent_format(suffix = ""), name = "% of truth",
                         limits = c(0, 1)) +
-    labs(x = "KaryoScope prediction", y = "Truth annotation", title = title) +
+    labs(x = "KaryoScope prediction", y = if (OUTLINES) paste(title, "annotation") else "Truth annotation",
+         title = if (OUTLINES) NULL else title) +
     theme_natbiotech() +
     theme(
       axis.text.x = element_text(angle = 45, hjust = 1, size = rel(0.85)),

@@ -472,7 +472,7 @@ build_panel_A <- function(rm_data, stage_filter = "smoothed") {
       truth = factor(truth, levels = rev(RM_TRUTH_ORDER)),
       compat_display = factor(compat_display, levels = names(rm_compat_colours))
     )
-  if (PAIRED) return(paired_bars(plot_data, RM_TRUTH_ORDER, rm_compat_colours, "RepeatMasker", 2))
+  if (PAIRED) return(paired_bars(plot_data, RM_TRUTH_ORDER, rm_compat_colours, "Repeat feature set (RepeatMasker)", 2))
 
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7) +
@@ -508,7 +508,7 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
       truth = factor(truth, levels = rev(CENSAT_LEAF_ORDER)),
       compat_display = factor(compat_display, levels = names(censat_compat_colours))
     )
-  if (PAIRED) return(paired_bars(plot_data, CENSAT_LEAF_ORDER, censat_compat_colours, "CenSat", 3))
+  if (PAIRED) return(paired_bars(plot_data, CENSAT_LEAF_ORDER, censat_compat_colours, "Region feature set (CenSat)", 3))
 
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7) +
@@ -584,7 +584,9 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       limits = c(0.5, n_pred + 0.5),
       expand = c(0, 0)
     ) +
-    labs(x = if (PAIRED) "KaryoScope prediction" else NULL, y = "Truth annotation", title = title) +
+    labs(x = if (PAIRED) "KaryoScope prediction" else NULL,
+         y = if (PAIRED) paste(title, "annotation") else "Truth annotation",
+         title = if (PAIRED) NULL else title) +
     theme_natbiotech() +
     theme(
       axis.text.x = element_text(angle = 45, hjust = 1, size = rel(0.85)),
