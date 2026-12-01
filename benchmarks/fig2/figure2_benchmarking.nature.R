@@ -40,7 +40,12 @@ option_list <- list(
   make_option("--hierarchy", type = "character",
               help = "KaryoScope hierarchy file (feature_set, child, parent)"),
   make_option("--outdir", type = "character", default = "main",
-              help = "Output directory for figures [default: %default]")
+              help = "Output directory for figures [default: %default]"),
+  make_option("--paired", action = "store_true", default = FALSE,
+              help = "Trial layout: one bar panel per truth set with two bars per label (upper haplotype 1, lower haplotype 2), no hierarchy brackets, and the panel arrangement of ED Fig. 5"),
+  make_option("--display-names", action = "store_true", default = FALSE, dest = "display_names",
+              help = paste("Print feature labels by their display names (common/display_names.py) and",
+                           "set hierarchy-bracket labels that would overlap on separate lines"))
 )
 
 opt <- parse_args(OptionParser(option_list = option_list))
@@ -57,8 +62,20 @@ CS_CONTRAST_HAP1 <- opt[["cs_hap1"]]
 CS_CONTRAST_HAP2 <- opt[["cs_hap2"]]
 HIERARCHY_FILE   <- opt[["hierarchy"]]
 OUT_DIR          <- opt[["outdir"]]
+DISPLAY_NAMES    <- isTRUE(opt[["display_names"]])
 
 dir.create(OUT_DIR, showWarnings = FALSE, recursive = TRUE)
+
+# --display-names: LAB maps each printed feature label to its display name (the table of
+# common/display_names.py, as common/display_names.v2.tsv). Without it LAB is the identity and the
+# label scales are left as they were.
+LAB <- identity
+if (DISPLAY_NAMES) {
+  COMMON_DIR <- file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE),
+                                                                           value = TRUE)))), "..", "..", "common")
+  source(file.path(COMMON_DIR, "display_names.R"))
+  LAB <- display_name_function(file.path(COMMON_DIR, "display_names.v2.tsv"))
+}
 
 
 # -- Nature Biotech theme ----------------------------------------------------
@@ -167,21 +184,13 @@ RM_PREDICTION_ORDER <- c(
   "novel"
 )
 
-# Truth axis: leaf nodes only, DFS order
+# Truth axis: leaf nodes only, DFS order (the bars of panel a and the rows of panel b)
 RM_TRUTH_ORDER <- c(
   "rRNA", "scRNA", "snRNA", "srpRNA", "tRNA",
   "LINE", "Retroposon", "SINE", "LTR",
   "DNA", "RC",
   "Unknown",
   "tandem_repeat",
-  "nonrepeat"
-)
-
-# Panel A: truth order by genome abundance (for stacked bars)
-RM_TRUTH_ORDER_ABUNDANCE <- c(
-  "LINE", "SINE", "LTR", "DNA", "tandem_repeat", "RC", "Retroposon",
-  "rRNA", "snRNA", "scRNA", "srpRNA", "tRNA",
-  "Unknown",
   "nonrepeat"
 )
 
@@ -305,6 +314,74 @@ build_bracket_plot <- function(bracket_data, n_labels, label_size = 1.8) {
     )
 }
 
+# --display-names: bracket labels that do not overlap. Each label is centred under its bracket and
+# printed by its display name. Labels of one bracket row that would run into each other go on
+# successive text lines under that row (first line that is free, left to right). The test uses
+# the label's Arial width at the label size and a lower bound on the width of one matrix column
+# (BRACKET_MIN_COLUMN_PT; the columns of b and d are about 7 and 5.4 pt wide), so it errs towards
+# an extra line. y runs downwards from the top bracket row (0); one y unit is BRACKET_PT_PER_UNIT
+# points, the bracket panel being given an absolute height (the matrix above takes the rest).
+BRACKET_LABEL_SIZE    <- 1.8   # mm, as build_bracket_plot (5.1 pt)
+BRACKET_MIN_COLUMN_PT <- 4.5
+BRACKET_PT_PER_UNIT   <- 6.4   # about the size of one y unit in the published panel b
+BRACKET_LINE          <- 0.95  # between two text lines of one row (6.1 pt)
+BRACKET_LABEL_DROP    <- 0.5   # from a bracket to its first text line
+BRACKET_ROW_GAP       <- 0.9   # from a row's last text line to the next bracket
+BRACKET_TOP_PAD       <- 0.5
+BRACKET_BOTTOM_PAD    <- 0.55
+
+layout_bracket_labels <- function(bracket_data) {
+  pt <- BRACKET_LABEL_SIZE * .pt
+  bd <- bracket_data %>%
+    mutate(label = LAB(node), centre = (xmin + xmax) / 2,
+           half = systemfonts::string_width(label, family = "Arial", size = pt, res = 72) /
+             BRACKET_MIN_COLUMN_PT / 2 + 0.3) %>%
+    arrange(depth, xmin)
+  bd$line <- NA_integer_
+  for (d in unique(bd$depth)) {
+    ends <- numeric()
+    for (i in which(bd$depth == d)) {
+      k <- which(bd$centre[i] - bd$half[i] > ends)[1]
+      if (is.na(k)) k <- length(ends) + 1
+      ends[k] <- bd$centre[i] + bd$half[i]
+      bd$line[i] <- k
+    }
+  }
+  rows <- bd %>% group_by(depth) %>% summarise(n_lines = max(line), .groups = "drop") %>% arrange(depth)
+  rows$bracket_y <- 0
+  for (r in seq_len(nrow(rows))[-1]) {
+    rows$bracket_y[r] <- rows$bracket_y[r - 1] - BRACKET_LABEL_DROP -
+      (rows$n_lines[r - 1] - 1) * BRACKET_LINE - BRACKET_ROW_GAP
+  }
+  bd <- bd %>% left_join(rows, by = "depth") %>%
+    mutate(y = bracket_y, label_y = bracket_y - BRACKET_LABEL_DROP - (line - 1) * BRACKET_LINE)
+  list(data = bd, bottom = min(bd$label_y) - BRACKET_BOTTOM_PAD)
+}
+
+# The bracket panel of --display-names. `bottom` sets the lower y limit, so that both matrices'
+# bracket panels use the same scale (the deeper of the two layouts).
+build_bracket_plot_display <- function(layout, n_labels, bottom = layout$bottom) {
+  bd <- layout$data
+  ggplot(bd) +
+    geom_segment(aes(x = xmin - 0.4, xend = xmax + 0.4, y = y, yend = y),
+                 linewidth = 0.2, color = "grey40") +
+    geom_segment(aes(x = xmin - 0.4, xend = xmin - 0.4, y = y, yend = y + 0.15),
+                 linewidth = 0.2, color = "grey40") +
+    geom_segment(aes(x = xmax + 0.4, xend = xmax + 0.4, y = y, yend = y + 0.15),
+                 linewidth = 0.2, color = "grey40") +
+    geom_text(aes(x = centre, y = label_y, label = label),
+              size = BRACKET_LABEL_SIZE, color = "grey30", family = "Arial") +
+    scale_x_continuous(limits = c(0.5, n_labels + 0.5), expand = c(0, 0)) +
+    scale_y_continuous(limits = c(bottom, BRACKET_TOP_PAD), expand = c(0, 0)) +
+    labs(x = "KaryoScope prediction") +
+    coord_cartesian(clip = "off") +
+    theme_void() +
+    theme(
+      axis.title.x = element_text(size = 7, family = "Arial", margin = margin(t = 2)),
+      plot.margin = margin(0, 2, 2, 2, unit = "mm")
+    )
+}
+
 
 # -- Load data ---------------------------------------------------------------
 
@@ -348,6 +425,35 @@ message(sprintf("  CenSat:       %s rows, %.1f Gb total",
                 format(nrow(cs_data), big.mark = ","), sum(cs_data$bp) / 1e9))
 
 
+# --paired: two bars per label in one panel (upper bar haplotype 1, lower bar haplotype 2).
+PAIRED <- isTRUE(opt$paired)
+OUTLINES <- PAIRED
+paired_bars <- function(plot_data, order, colours, title, legend_rows = 1) {
+  lv <- rev(order)
+  plot_data <- plot_data %>%
+    mutate(row = as.numeric(factor(as.character(truth), levels = lv)),
+           y = row + ifelse(haplotype == "hap1", 0.21, -0.21))
+  # "pat" and "mat" beside the two bars of the first label only, the same distance above and below them
+  hap_key <- data.frame(x = 1.02, y = length(lv) + c(0.40, -0.40), label = c("pat", "mat"))
+  ggplot(plot_data, aes(x = pct, y = y, fill = compat_display)) +
+    geom_col(position = "stack", width = 0.32, orientation = "y") +
+    geom_text(data = hap_key, aes(x = x, y = y, label = label), inherit.aes = FALSE,
+              size = 5 / .pt, hjust = 0, family = "Arial", colour = "grey20") +
+    coord_cartesian(xlim = c(0, 1), clip = "off") +
+    scale_x_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.02))) +
+    scale_y_continuous(breaks = seq_along(lv), labels = LAB(lv),
+                       limits = c(0.45, length(lv) + 0.55), expand = c(0, 0)) +
+    scale_fill_manual(values = colours, name = "Concordance", drop = FALSE) +
+    labs(x = "Fraction of annotated bases", y = NULL, title = title) +
+    theme_natbiotech() +
+    theme(legend.position = "bottom", legend.title.position = "top",
+          axis.text.y = element_text(size = rel(0.9)),
+          plot.title = element_text(size = rel(1), hjust = 0),
+          plot.margin = margin(2, 6, 2, 2, unit = "mm")) +
+    guides(fill = guide_legend(nrow = legend_rows))
+}
+
+
 # ============================================================================
 # Panel A -- RepeatMasker concordance (stacked bars)
 # ============================================================================
@@ -361,11 +467,12 @@ build_panel_A <- function(rm_data, stage_filter = "smoothed") {
     group_by(haplotype, truth) %>%
     mutate(total_bp = sum(bp), pct = bp / total_bp) %>%
     ungroup() %>%
-    filter(truth %in% RM_TRUTH_ORDER_ABUNDANCE) %>%
+    filter(truth %in% RM_TRUTH_ORDER) %>%
     mutate(
-      truth = factor(truth, levels = rev(RM_TRUTH_ORDER_ABUNDANCE)),
+      truth = factor(truth, levels = rev(RM_TRUTH_ORDER)),
       compat_display = factor(compat_display, levels = names(rm_compat_colours))
     )
+  if (PAIRED) return(paired_bars(plot_data, RM_TRUTH_ORDER, rm_compat_colours, "Repeat feature set (RepeatMasker)", 2))
 
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7) +
@@ -378,7 +485,8 @@ build_panel_A <- function(rm_data, stage_filter = "smoothed") {
     labs(x = "Fraction of annotated bases", y = NULL) +
     theme_natbiotech() +
     theme(legend.position = "bottom", axis.text.y = element_text(size = rel(0.9)),
-          panel.spacing = unit(4, "mm"))
+          panel.spacing = unit(4, "mm")) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 }
 
 
@@ -400,6 +508,7 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
       truth = factor(truth, levels = rev(CENSAT_LEAF_ORDER)),
       compat_display = factor(compat_display, levels = names(censat_compat_colours))
     )
+  if (PAIRED) return(paired_bars(plot_data, CENSAT_LEAF_ORDER, censat_compat_colours, "Region feature set (CenSat)", 3))
 
   ggplot(plot_data, aes(x = pct, y = truth, fill = compat_display)) +
     geom_col(position = "stack", width = 0.7) +
@@ -413,7 +522,8 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
     theme_natbiotech() +
     theme(legend.position = "bottom", legend.title.position = "top",
           axis.text.y = element_text(size = rel(0.9)), panel.spacing = unit(4, "mm")) +
-    guides(fill = guide_legend(nrow = 3))
+    guides(fill = guide_legend(nrow = 3)) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 }
 
 
@@ -423,11 +533,14 @@ build_panel_B <- function(cs_data, stage_filter = "smoothed") {
 
 build_confusion_matrix <- function(data, truth_order, prediction_order,
                                    parent_map = NULL,
-                                   stage_filter = "smoothed", title = "") {
+                                   stage_filter = "smoothed", title = "",
+                                   bracket_bottom = NULL) {
   agg_data <- data %>%
     filter(stage == stage_filter) %>%
     group_by(truth, prediction) %>%
-    summarise(bp = sum(bp), .groups = "drop")
+    summarise(bp = sum(bp), compatibility = first(compatibility), .groups = "drop") %>%
+    mutate(agree = case_when(compatibility == "equivalent" ~ "Equivalent",
+                             compatibility == "compatible" ~ "Compatible", TRUE ~ "no"))
 
   truth_labels <- intersect(truth_order, unique(agg_data$truth))
   pred_labels <- intersect(prediction_order, unique(agg_data$prediction))
@@ -446,6 +559,15 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
 
   p_heat <- ggplot(plot_data, aes(x = x_pos, y = truth, fill = pct)) +
     geom_tile(colour = "white", linewidth = 0.3) +
+    # Outline the cells that agree with the truth, in the colours of the bar panels: Equivalent
+    # (the truth label itself) and Compatible (a parent of the truth label). Cells without an outline
+    # disagree. Only cells that print a number are outlined.
+    (if (OUTLINES) list(
+      geom_tile(data = function(d) d[d$agree == "Equivalent" & d$pct >= 0.005, ], fill = NA,
+                colour = rm_compat_colours[["Equivalent"]], linewidth = 0.5, width = 0.86, height = 0.86),
+      geom_tile(data = function(d) d[d$agree == "Compatible" & d$pct >= 0.005, ], fill = NA,
+                colour = rm_compat_colours[["Compatible"]], linewidth = 0.5, width = 0.86, height = 0.86)
+    ) else NULL) +
     geom_text(
       aes(label = ifelse(pct >= 0.005, percent(pct, accuracy = 1, suffix = ""), "")),
       size = 1.8, colour = "black"
@@ -453,16 +575,18 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
     scale_fill_gradient(
       low = "white", high = "#2166AC",
       labels = percent_format(suffix = ""),
-      name = "% of truth",
+      name = if (PAIRED) "% of class" else "% of truth",
       limits = c(0, 1)
     ) +
     scale_x_continuous(
       breaks = seq_along(pred_labels),
-      labels = pred_labels,
+      labels = LAB(pred_labels),
       limits = c(0.5, n_pred + 0.5),
       expand = c(0, 0)
     ) +
-    labs(x = NULL, y = "Truth annotation", title = title) +
+    labs(x = if (PAIRED) "KaryoScope annotation" else NULL,
+         y = if (PAIRED) paste(title, "annotation") else "Truth annotation",
+         title = if (PAIRED) NULL else title) +
     theme_natbiotech() +
     theme(
       axis.text.x = element_text(angle = 45, hjust = 1, size = rel(0.85)),
@@ -471,14 +595,27 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       panel.border = element_rect(fill = NA, colour = "grey70", linewidth = 0.3),
       plot.title = element_text(size = rel(1), hjust = 0.5),
       plot.margin = margin(2, 2, 0, 2, unit = "mm")
-    )
+    ) +
+    (if (PAIRED) theme(legend.position = "bottom", legend.key.width = unit(10, "mm"),
+                       legend.key.height = unit(2, "mm")) else NULL) +
+    if (DISPLAY_NAMES) scale_y_discrete(labels = LAB)
 
-  if (!is.null(parent_map)) {
+  if (!is.null(parent_map) && !PAIRED) {
     bracket_data <- compute_brackets(pred_labels, parent_map)
-    p_brackets <- build_bracket_plot(bracket_data, n_pred)
+    p_brackets <- if (DISPLAY_NAMES) {
+      layout <- layout_bracket_labels(bracket_data)
+      bracket_bottom <- bracket_bottom %||% layout$bottom
+      build_bracket_plot_display(layout, n_pred, bottom = bracket_bottom)
+    } else {
+      build_bracket_plot(bracket_data, n_pred)
+    }
 
     combined <- p_heat / p_brackets +
-      plot_layout(heights = c(5, 2))
+      plot_layout(heights = if (DISPLAY_NAMES) {
+        unit(c(1, (BRACKET_TOP_PAD - bracket_bottom) * BRACKET_PT_PER_UNIT), c("null", "pt"))
+      } else {
+        c(5, 2)
+      })
 
     return(combined)
   }
@@ -495,14 +632,35 @@ message("Building panels...")
 
 pA <- build_panel_A(rm_data, "smoothed")
 pB <- build_panel_B(cs_data, "smoothed")
+
+# --display-names: both bracket panels get the y range of the deeper layout, so that the two
+# matrices keep the same height. The bracket panels are taller than in the published figure (the
+# staggered labels), so the row of matrices gets FIG2_MATRIX_ROW_HEIGHT instead of 1.45 and its
+# cells keep about their published size.
+FIG2_MATRIX_ROW_HEIGHT <- 1.45
+bracket_bottom <- NULL
+if (DISPLAY_NAMES) {
+  visible_predictions <- function(data, order) {
+    intersect(order, unique(data$prediction[data$stage == "smoothed"]))
+  }
+  bracket_bottom <- min(
+    layout_bracket_labels(compute_brackets(visible_predictions(rm_data, RM_PREDICTION_ORDER),
+                                           repeat_parents))$bottom,
+    layout_bracket_labels(compute_brackets(visible_predictions(cs_data, CENSAT_PREDICTION_ORDER),
+                                           region_parents))$bottom)
+  FIG2_MATRIX_ROW_HEIGHT <- 1.75
+}
+
 pC <- build_confusion_matrix(rm_data, RM_TRUTH_ORDER, RM_PREDICTION_ORDER,
                               parent_map = repeat_parents,
                               stage_filter = "smoothed",
-                              title = "RepeatMasker")
+                              title = "RepeatMasker",
+                              bracket_bottom = bracket_bottom)
 pD <- build_confusion_matrix(cs_data, CENSAT_LEAF_ORDER, CENSAT_PREDICTION_ORDER,
                               parent_map = region_parents,
                               stage_filter = "smoothed",
-                              title = "CenSat")
+                              title = "CenSat",
+                              bracket_bottom = bracket_bottom)
 
 # Bar charts across the top, confusion matrices below: a = RepeatMasker bars, b = RepeatMasker
 # matrix, c = CenSat bars, d = CenSat matrix (the published Fig. 2 layout).
@@ -512,7 +670,15 @@ figure2 <- (
     (wrap_elements(full = pC) + labs(tag = "b") + tag_theme |
        wrap_elements(full = pD) + labs(tag = "d") + tag_theme)
 ) +
-  plot_layout(heights = c(1, 1.45))
+  plot_layout(heights = c(1, FIG2_MATRIX_ROW_HEIGHT))
+
+# --paired: the arrangement of ED Fig. 5 (bars in the left column, the wider matrices in the right).
+if (PAIRED) {
+  figure2 <- ((pA / pB) | (pC / pD)) +
+    plot_annotation(tag_levels = list(c("a", "c", "b", "d")),
+                    theme = theme(plot.tag = element_text(size = 8, face = "bold", family = "Arial"))) +
+    plot_layout(widths = c(1, 1.3))
+}
 
 
 # -- Save outputs ------------------------------------------------------------
@@ -529,7 +695,7 @@ pdf_device <- if (capabilities("aqua")) {
 }
 # Nature main figures: at most 180 mm wide and 170 mm high.
 FIG_WIDTH_MM  <- as.numeric(Sys.getenv("FIG_WIDTH_MM", "180"))
-FIG_HEIGHT_MM <- as.numeric(Sys.getenv("FIG_HEIGHT_MM", "168"))
+FIG_HEIGHT_MM <- as.numeric(Sys.getenv("FIG_HEIGHT_MM", if (PAIRED) "160" else "168"))
 
 ggsave(file.path(OUT_DIR, "figure2_benchmarking.pdf"),
        figure2, width = FIG_WIDTH_MM, height = FIG_HEIGHT_MM, units = "mm", device = pdf_device)
@@ -550,6 +716,10 @@ ggsave(file.path(OUT_DIR, "figure2D_confusion_censat.pdf"),
        pD, width = 130, height = 130, units = "mm", device = cairo_pdf)
 
 message("Done! Figures saved to: ", OUT_DIR)
+if (DISPLAY_NAMES && length(DISPLAY_NAMES_UNLISTED)) {
+  message("Not in common/display_names.v2.tsv (printed with underscores as spaces): ",
+          paste(sort(DISPLAY_NAMES_UNLISTED), collapse = ", "))
+}
 
 
 # ============================================================================
