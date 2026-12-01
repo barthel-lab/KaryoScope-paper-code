@@ -575,7 +575,7 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
     scale_fill_gradient(
       low = "white", high = "#2166AC",
       labels = percent_format(suffix = ""),
-      name = "% of truth",
+      name = if (PAIRED) "% of class" else "% of truth",
       limits = c(0, 1)
     ) +
     scale_x_continuous(
@@ -584,7 +584,7 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       limits = c(0.5, n_pred + 0.5),
       expand = c(0, 0)
     ) +
-    labs(x = if (PAIRED) "KaryoScope prediction" else NULL,
+    labs(x = if (PAIRED) "KaryoScope annotation" else NULL,
          y = if (PAIRED) paste(title, "annotation") else "Truth annotation",
          title = if (PAIRED) NULL else title) +
     theme_natbiotech() +
@@ -695,7 +695,7 @@ pdf_device <- if (capabilities("aqua")) {
 }
 # Nature main figures: at most 180 mm wide and 170 mm high.
 FIG_WIDTH_MM  <- as.numeric(Sys.getenv("FIG_WIDTH_MM", "180"))
-FIG_HEIGHT_MM <- as.numeric(Sys.getenv("FIG_HEIGHT_MM", "168"))
+FIG_HEIGHT_MM <- as.numeric(Sys.getenv("FIG_HEIGHT_MM", if (PAIRED) "160" else "168"))
 
 ggsave(file.path(OUT_DIR, "figure2_benchmarking.pdf"),
        figure2, width = FIG_WIDTH_MM, height = FIG_HEIGHT_MM, units = "mm", device = pdf_device)

@@ -296,9 +296,9 @@ build_confusion_matrix <- function(data, truth_order, prediction_order,
       size = 1.8, colour = "black"
     ) +
     scale_fill_gradient(low = "white", high = "#2166AC",
-                        labels = percent_format(suffix = ""), name = "% of truth",
+                        labels = percent_format(suffix = ""), name = if (OUTLINES) "% of class" else "% of truth",
                         limits = c(0, 1)) +
-    labs(x = "KaryoScope prediction", y = if (OUTLINES) paste(title, "annotation") else "Truth annotation",
+    labs(x = if (OUTLINES) "KaryoScope annotation" else "KaryoScope prediction", y = if (OUTLINES) paste(title, "annotation") else "Truth annotation",
          title = if (OUTLINES) NULL else title) +
     theme_natbiotech() +
     theme(

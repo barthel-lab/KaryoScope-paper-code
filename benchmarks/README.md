@@ -160,14 +160,14 @@ H=../vendored/KaryoScope-archive-resources/resources/databases/KS_human_CHM13_v2
 env -u R_LIBS_USER Rscript edfig5/supplementary_CHM13_benchmarking.nature.R \
     --rm edfig5/data/CHM13.hap1.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
     --cs edfig5/data/CHM13.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
-    --hierarchy $H --outdir out/edfig5 --display-names
+    --hierarchy $H --outdir out/edfig5 --display-names --outlines
 D=fig2/data/HG002
 env -u R_LIBS_USER Rscript fig2/figure2_benchmarking.nature.R \
     --rm_hap1 $D.hap1.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
     --rm_hap2 $D.hap2.KS_human_CHM13_v2.repeatmasker.vs.presmoothed.vs.smoothed.contrast.tsv \
     --cs_hap1 $D.hap1.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
     --cs_hap2 $D.hap2.KS_human_CHM13_v2.censat.vs.presmoothed.vs.smoothed.contrast.tsv \
-    --hierarchy $H --outdir out/fig2 --display-names
+    --hierarchy $H --outdir out/fig2 --display-names --paired
 ```
 
 With `--display-names` both scripts print the feature labels by their display names
@@ -183,7 +183,26 @@ bracket panels are therefore taller, and the row of matrices has relative height
 1.45 (bar charts 1), so that the matrix cells keep about their size. The plotted data, the cell labels,
 the page size and the text sizes are unchanged. Without the option the scripts draw the figures as
 before (checked on Linux: the same PNG bytes, and the same PDF text, positions and sizes).
-The commands above use the option; drop it to draw the submitted figures.
+
+The final figures also use `--paired` (Fig. 2) and `--outlines` (ED Fig. 5), as in the commands above:
+
+- **Order.** The repeat classes are in hierarchy order in the bars and in the matrix rows (with or
+  without the options). Before, the bars of both figures and the matrix rows of ED Fig. 5 followed a
+  hand-written list, so the ED Fig. 5 matrix had no diagonal.
+- **`--paired` (Fig. 2).** One bar panel per feature set with two bars per class, the paternal haplotype
+  above the maternal one, marked `pat` and `mat` beside the first class. No hierarchy brackets. The
+  panels are arranged as in ED Fig. 5 (bars in the left column, the wider matrices in the right), and
+  the page is 180 x 160 mm.
+- **Outlines (`--paired`, `--outlines`).** A matrix cell that prints a number is outlined in the
+  Equivalent colour of the bars when the KaryoScope label is the class itself, and in the Compatible
+  colour when it is a parent of the class (the `compatibility` column of the contrast tables). Cells
+  without an outline disagree.
+- **Titles.** The bar panels are titled "Repeat feature set (RepeatMasker)" and "Region feature set
+  (CenSat)". The matrices have no title, and their axes read "RepeatMasker annotation" or "CenSat
+  annotation" and "KaryoScope annotation". The colour bar reads "% of class".
+
+Drop the three options to draw the figures of the first final set (2026-11-21), apart from the order of
+the repeat classes.
 
 Check (without `--display-names`): `pdftotext -raw` of the two PDFs gives the same words as the submitted
 `Fig2.pdf` (583) and `ED_Fig5.pdf` (495). On Linux the positions differ by the
