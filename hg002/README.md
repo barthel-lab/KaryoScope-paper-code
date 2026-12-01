@@ -160,6 +160,10 @@ on the tick-label row, ending just left of the first tick (`--axis-title`, `--ax
 `scripts/compose_fig1.py --compact-a --tree tree_region.svg` places panel a top left with short
 arrows (its four columns are placed individually and each arrow is cut from the .ai: head and
 the end of its shaft), the tree top right, and the karyotype below, and letters them a, b, c.
+`--hap-labels pat mat` prints the haplotype headers of the karyotype (`h1`, `h2`) as `pat` and `mat`
+(hap1 is the paternal haplotype of HG002, hap2 the maternal); each keeps its centre, size and font,
+and the relabelled panel SVG is written as `Fig1_panel_b.svg` next to the output. Without the option
+the headers read `h1` and `h2`.
 Without `--compact-a` and `--tree` it writes the two-panel figure (panel a centred). Panel
 a is cropped from the published Illustrator file
 (`illustrator/sources/HG002_figure_v2_v1cen_grid.ai`, PDF-compatible, not
@@ -187,7 +191,7 @@ python scripts/compose_fig1.py \
     --ai ../illustrator/sources/HG002_figure_v2_v1cen_grid.ai \
     --panel-b results/assembly_figure/HG002_fig1b_two_rows.svg \
     --arial-bold $CONDA_PREFIX/fonts/arialbd.ttf --compact-a --tree results/fig1_trees/tree_region.svg \
-    --out results/Fig1
+    --hap-labels pat mat --out results/Fig1
 python scripts/check_fig1.py results/Fig1.pdf --no-header --axis-title "Number of *k*-mers" \
     --display-names --no-multigroup
 ```

@@ -159,6 +159,10 @@ def main():
     ap.add_argument("--letter-slot-mm", type=float, default=4.0,
                     help="room left of each tree for its panel letter")
     ap.add_argument("--ppi", type=int, default=300)
+    ap.add_argument("--hap-labels", nargs=2, metavar=("HAP1", "HAP2"), default=None,
+                    help="print the haplotype headers of the karyotype panel (h1, h2) as these words, e.g. "
+                         "pat mat; each keeps its centre, size and font. The panel SVG with the new "
+                         "words is written next to the output as <out>_panel_b.svg")
     a = ap.parse_args()
     out = Path(a.out)
 
@@ -191,7 +195,17 @@ def main():
 
     # -- panel b ------------------------------------------------------------------------
     b_pdf = out.with_name(out.name + "_panel_b.pdf")
-    cairosvg.svg2pdf(url=str(a.panel_b), write_to=str(b_pdf))
+    b_svg = Path(a.panel_b)
+    if a.hap_labels:
+        # The headers are centred <text> elements reading exactly h1 or h2 (KaryoScope_assembly_figure.py).
+        svg = b_svg.read_text()
+        new, n = re.subn(r">(h[12])</text>", lambda m: f">{a.hap_labels[int(m.group(1)[1]) - 1]}</text>", svg)
+        if n == 0:
+            sys.exit(f"--hap-labels: no h1/h2 header in {b_svg}")
+        b_svg = out.with_name(out.name + "_panel_b.svg")
+        b_svg.write_text(new)
+        print(f"haplotype headers relabelled: {n} (h1 -> {a.hap_labels[0]}, h2 -> {a.hap_labels[1]})")
+    cairosvg.svg2pdf(url=str(b_svg), write_to=str(b_pdf))
     pb = fitz.open(b_pdf)
     b_rect = pb[0].rect
 
