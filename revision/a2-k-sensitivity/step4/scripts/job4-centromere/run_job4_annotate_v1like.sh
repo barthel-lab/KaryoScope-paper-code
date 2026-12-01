@@ -6,6 +6,8 @@
 # the NucFlag QC filter and whose span is <= 50 Mb -- both are hard filters the
 # published pipeline applies downstream, so dropping them here changes nothing
 # and saves 27 Gb of annotation per k. Region set only, presmoothed only.
+# The two annotate scripts write the same window FASTA files under $W/fasta. Run one after the other
+# (not at the same time) in a fresh KS_WORK.
 #SBATCH --job-name=a2s4_cenv1
 #SBATCH --partition=compute
 #SBATCH --constraint=2.80GHz&Ice_Lake
