@@ -89,7 +89,7 @@ from public downloads by the rules of KaryoScope-archive `workflow/rules/resourc
 `acrocentric` starts from `andrea.fixed.plus.PHR.bed` (81 rows: SST1 7, PJ 5, PHR 59,
 DJ 5, rDNA 5), a curated file that no rule makes. It was never committed to
 KaryoScope-archive and is copied here from that checkout's working tree.
-Origin: from Andrea Guarracino, then curated by hand; details to follow.
+Origin: from Andrea Guarracino, then curated by hand.
 
 Files in `build-specs/featuresets/`, copied byte for byte from KaryoScope-archive
 `workflow/scripts/` at `7c976e04` (the same blobs as at `e444420`; `7c976e04` is public
