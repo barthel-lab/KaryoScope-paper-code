@@ -20,8 +20,8 @@ authors:
     family-names: "Barthel"
     email: "fbarthel@tgen.org"
     affiliation: "Translational Genomics Research Institute (TGen)"
-version: "1.0.0"
-date-released: "2026-10-21"
+version: "1.1.0"
+date-released: "2026-12-01"
 repository-code: "https://github.com/barthel-lab/KaryoScope-paper-code"
 license: "GPL-3.0-or-later"
 keywords:
