@@ -1,7 +1,7 @@
 # KaryoScope-paper-code
 
-Code to reproduce the figures and analyses in *KaryoScope: rapid, alignment-free
-sequence annotation for the pangenome era*.
+Code to reproduce the figures and analyses in *KaryoScope for rapid, alignment-free
+sequence annotation in the pangenome era*.
 
 KaryoScope itself is a separate tool:
 [barthel-lab/KaryoScope](https://github.com/barthel-lab/KaryoScope). This
